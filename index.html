@@ -6,289 +6,384 @@
 <title>房屋租赁结算确认书</title>
 <style>
     :root {
-        --app-primary: #07c160;
-        --app-dark: #1e293b;
-        --app-danger: #fa5151;
-        --app-warning: #ff9800;
-        --app-bg: #f3f4f6;
-        --app-card: #ffffff;
-        --app-subtext: #8e8e93;
-        --app-border: #e5e7eb;
-        --safe-bottom: env(safe-area-inset-bottom, 20px);
+        --theme-primary: #07c160;
+        --theme-danger: #fa5151;
+        --theme-danger-bg: #fff1f0;
+        --theme-success-bg: #eaf8f0;
+        --bg-page: #f5f6f8;
+        --bg-card: #ffffff;
+        --text-main: #191919;
+        --text-sub: #888888;
+        --text-placeholder: #bbbbbb;
+        --line-split: rgba(0, 0, 0, 0.05);
+        --font-num: "SF Pro Rounded", "DIN Alternate", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    
     body {
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-        background: #0f172a;
-        color: #1f2937;
-        line-height: 1.4;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        background: #0b1120;
+        color: var(--text-main);
         display: flex;
         justify-content: center;
         align-items: center;
         min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
     }
 
-    /* 手机视窗画布 */
-    .app-container {
+    /* 手机主视窗画布（PC 呈现尊贵模拟视窗，手机端 100% 沉浸无缝拉伸） */
+    .app-viewport {
         width: 100%;
         max-width: 440px;
         height: 100vh;
         max-height: 932px;
-        background: var(--app-bg);
+        background: var(--bg-page);
         display: flex;
         flex-direction: column;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.15);
     }
 
     @media (min-width: 481px) {
-        .app-container {
-            border-radius: 40px;
-            border: 8px solid #2d3748;
+        .app-viewport {
+            border-radius: 44px;
+            border: 8px solid #1e293b;
             height: 92vh;
         }
     }
     @media (max-width: 480px) {
-        body { background: var(--app-bg); }
-        .app-container { max-height: 100vh; height: 100vh; border-radius: 0; border: none; box-shadow: none; }
+        body { background: var(--bg-page); }
+        .app-viewport { max-height: 100vh; height: 100vh; border-radius: 0; border: none; box-shadow: none; }
     }
 
-    /* 原生顶部导航栏 */
+    /* 顶部原生导航栏 */
     .app-header {
-        background: #ffffff;
-        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 14px 18px 12px 18px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 1px solid var(--app-border);
+        border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
         flex-shrink: 0;
-        z-index: 10;
+        z-index: 30;
     }
-    .app-title-box { display: flex; flex-direction: column; }
-    .app-header-title { font-size: 17px; font-weight: 700; color: #111827; }
-    .app-header-sub { font-size: 11px; color: var(--app-subtext); margin-top: 1px; }
-    .icon-btn {
-        background: none;
+    .header-main-title { font-size: 17px; font-weight: 700; color: #111; letter-spacing: -0.3px; }
+    .header-sub-tag { font-size: 11px; color: var(--text-sub); margin-top: 1px; font-weight: 500; }
+    .btn-icon-action {
+        background: #f0f2f5;
         border: none;
-        font-size: 20px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
         cursor: pointer;
-        padding: 4px 8px;
-        border-radius: 8px;
-        color: #4b5563;
-        transition: background 0.2s;
+        transition: all 0.2s;
     }
-    .icon-btn:hover { background: #f3f4f6; }
+    .btn-icon-action:active { transform: scale(0.92); background: #e4e7eb; }
 
-    /* 主滚动区域 */
-    .app-content {
+    /* 滚动主视图 */
+    .app-scroll-content {
         flex: 1;
         overflow-y: auto;
-        padding: 12px 14px calc(80px + var(--safe-bottom)) 14px;
+        padding: 14px 14px 100px 14px;
         scroll-behavior: smooth;
     }
-    .app-content::-webkit-scrollbar { display: none; }
+    .app-scroll-content::-webkit-scrollbar { display: none; }
 
-    /* 无感化输入控件 */
-    .app-input {
-        border: 1px solid transparent;
+    /* 无痕印刷级输入排版 */
+    .print-input {
+        border: none;
         background: transparent;
         font-family: inherit;
         font-size: inherit;
         font-weight: 600;
         color: inherit;
         outline: none;
-        border-radius: 4px;
         padding: 2px 4px;
-        transition: all 0.2s;
+        border-radius: 4px;
+        transition: background 0.2s, box-shadow 0.2s;
     }
-    .app-input:hover, .app-input:focus {
-        background: #f3f4f6;
-        border-color: #cbd5e1;
-    }
-
-    /* 原生卡片容器 */
-    .app-card {
-        background: var(--app-card);
-        border-radius: 16px;
-        padding: 16px;
-        margin-bottom: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.02);
+    .print-input:focus {
+        background: #ffffff;
+        box-shadow: 0 0 0 1.5px var(--theme-primary);
     }
 
-    /* 1. 金融级 Hero 资产看板 */
-    .hero-card {
-        background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);
-        border: 1px solid #f0f0f0;
-        text-align: center;
-        padding: 20px 16px 16px 16px;
-    }
-    .hero-badge {
-        display: inline-block;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 10px;
+    /* 顶级微拟物原生卡片 */
+    .native-card {
+        background: var(--bg-card);
         border-radius: 20px;
-        margin-bottom: 8px;
+        padding: 18px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 8px 24px rgba(0, 0, 0, 0.03);
+        border: 0.5px solid rgba(0, 0, 0, 0.04);
+        position: relative;
     }
-    .badge-danger { background: #fee2e2; color: var(--app-danger); }
-    .badge-success { background: #dcfce7; color: var(--app-primary); }
-    .badge-neutral { background: #f3f4f6; color: var(--app-dark); }
-    .hero-amount {
-        font-size: 34px;
+
+    /* 1. 金融级 Hero 资产卡片 */
+    .hero-settle-card {
+        background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+        text-align: center;
+        padding: 24px 18px 18px 18px;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-settle-card::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, #07c160, #34d399);
+    }
+    .hero-settle-card.is-danger::before {
+        background: linear-gradient(90deg, #fa5151, #f87171);
+    }
+
+    .hero-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 10px;
+    }
+    .pill-danger { background: var(--theme-danger-bg); color: var(--theme-danger); }
+    .pill-success { background: var(--theme-success-bg); color: var(--theme-primary); }
+    .pill-neutral { background: #f0f2f5; color: #555; }
+
+    .hero-main-amount {
+        font-family: var(--font-num);
+        font-size: 38px;
         font-weight: 800;
-        letter-spacing: -1px;
-        margin-bottom: 16px;
+        letter-spacing: -1.2px;
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 3px;
+        margin-bottom: 20px;
     }
-    .hero-split-grid {
+    .hero-curr-symbol { font-size: 22px; font-weight: 700; }
+    .hero-amount-cents { font-size: 24px; font-weight: 700; }
+
+    .hero-kpi-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        border-top: 1px solid #f3f4f6;
-        padding-top: 14px;
+        padding-top: 16px;
+        border-top: 0.5px solid var(--line-split);
     }
-    .hero-split-item { text-align: center; }
-    .hero-split-label { font-size: 11px; color: var(--app-subtext); margin-bottom: 2px; }
-    .hero-split-val { font-size: 16px; font-weight: 700; color: #374151; }
+    .hero-kpi-col { text-align: center; }
+    .hero-kpi-col:first-child { border-right: 0.5px solid var(--line-split); }
+    .hero-kpi-label { font-size: 11px; color: var(--text-sub); margin-bottom: 3px; }
+    .hero-kpi-val { font-family: var(--font-num); font-size: 16px; font-weight: 700; color: #222; }
 
     /* 2. 租赁当事人与周期卡 */
-    .meta-list { display: flex; flex-direction: column; gap: 8px; }
-    .meta-cell {
+    .meta-group-list { display: flex; flex-direction: column; gap: 12px; }
+    .meta-group-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-size: 13px;
-        padding-bottom: 8px;
-        border-bottom: 1px dashed #f1f5f9;
     }
-    .meta-cell:last-child { border-bottom: none; padding-bottom: 0; }
-    .meta-label { color: var(--app-subtext); font-weight: 500; }
-    .meta-val { font-weight: 600; color: #1e293b; text-align: right; }
+    .meta-group-row:not(:last-child) {
+        padding-bottom: 12px;
+        border-bottom: 0.5px solid var(--line-split);
+    }
+    .meta-title-label { color: var(--text-sub); font-weight: 500; font-size: 13px; }
+    .meta-value-box { font-weight: 600; color: #111; text-align: right; }
 
-    /* 3. 计费下钻抽屉卡 */
-    .drawer-toggle {
+    /* 3. 抄表相册存证区（拍立得流线型） */
+    .evidence-section-title { font-size: 13px; font-weight: 700; color: #222; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .evidence-cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .meter-polaroid-box {
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 8px;
+        border: 0.5px solid rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+    .meter-img-frame {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #e2e8f0;
+        position: relative;
+        cursor: pointer;
+    }
+    .meter-img-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .meter-img-mask {
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+        color: #ffffff;
+        font-size: 10px;
+        padding: 6px 0 3px 0;
+    }
+    .meter-reading-tag {
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 8px;
+        font-family: var(--font-num);
+    }
+    .meter-upload-link {
+        font-size: 11px;
+        color: var(--theme-primary);
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-block;
+        margin-top: 2px;
+    }
+
+    /* 4. 分项计费下钻票据卡 */
+    .bill-collapse-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 14px;
-        font-weight: 700;
         cursor: pointer;
         user-select: none;
     }
-    .drawer-toggle .arrow { font-size: 12px; color: #9ca3af; transition: transform 0.2s; }
-    .drawer-toggle.collapsed .arrow { transform: rotate(-90deg); }
-    .drawer-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-body.collapsed { display: none; }
-    
-    .fee-row {
-        background: #f9fafb;
-        border-radius: 10px;
-        padding: 10px 12px;
-        border-left: 3.5px solid var(--app-primary);
-    }
-    .fee-row-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
-    .fee-row-detail { font-size: 11px; color: #6b7280; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-    .fee-row-subtotal { font-weight: 700; color: #111827; }
+    .bill-collapse-header h3 { font-size: 14px; font-weight: 700; color: #111; }
+    .bill-arrow-icon { font-size: 11px; color: var(--text-sub); transition: transform 0.25s ease; }
+    .bill-collapse-header.collapsed .bill-arrow-icon { transform: rotate(-90deg); }
 
-    /* 4. 能耗存证卡片 */
-    .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .evidence-item {
-        background: #f9fafb;
-        border: 1px solid #f0f2f5;
+    .bill-items-flow { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .bill-items-flow.collapsed { display: none; }
+    
+    .ticket-bill-item {
+        background: #f8fafc;
         border-radius: 12px;
-        padding: 8px;
-        text-align: center;
+        padding: 12px 14px;
+        border: 0.5px solid rgba(0, 0, 0, 0.03);
     }
-    .evidence-thumb {
-        width: 100%;
-        aspect-ratio: 1 / 1;
-        border-radius: 8px;
-        overflow: hidden;
-        background: #e2e8f0;
-        cursor: pointer;
-        position: relative;
-    }
-    .evidence-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .evidence-tip {
-        position: absolute;
-        bottom: 0; left: 0; right: 0;
-        background: rgba(0,0,0,0.6);
-        color: #fff;
-        font-size: 10px;
-        padding: 3px 0;
-    }
-    .evidence-label { font-size: 11px; font-weight: 600; color: #4b5563; margin-top: 6px; }
+    .ticket-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .ticket-name { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .ticket-subtotal { font-family: var(--font-num); font-size: 15px; font-weight: 700; color: #0f172a; }
+    .ticket-desc { font-size: 11px; color: var(--text-sub); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
-    /* 5. 微信账单级明细列表 */
-    .section-title { font-size: 15px; font-weight: 700; margin: 18px 0 10px 4px; display: flex; justify-content: space-between; align-items: center; }
-    .badge-flow-count { font-size: 11px; color: var(--app-subtext); font-weight: normal; }
+    /* 5. 微信账单像素级复刻明细列表 */
+    .flow-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 22px 6px 8px 6px;
+    }
+    .flow-section-title { font-size: 15px; font-weight: 700; color: #111; }
+    .flow-total-count { font-size: 11px; color: var(--text-sub); font-weight: 500; }
 
-    .year-header {
-        background: #edf2f7;
-        padding: 6px 12px;
-        border-radius: 8px;
+    /* 原生粘性月份导航条 */
+    .wx-month-anchor {
+        padding: 8px 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         font-size: 12px;
-        font-weight: 700;
-        color: #4b5563;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 10px 0 6px 0;
+        font-weight: 600;
+        color: #64748b;
         cursor: pointer;
+        user-select: none;
     }
-    .year-header.collapsed .year-arrow { transform: rotate(-90deg); }
-    .year-arrow { display: inline-block; font-size: 10px; transition: transform 0.2s; }
-    
-    .wx-cell {
+    .wx-month-title { display: flex; align-items: center; gap: 4px; }
+    .wx-month-arrow { font-size: 9px; transition: transform 0.2s; }
+    .wx-month-anchor.collapsed .wx-month-arrow { transform: rotate(-90deg); }
+
+    .wx-bill-cell {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 12px 14px;
+        margin-bottom: 6px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 6px;
-        border-bottom: 1px solid #f1f5f9;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
         transition: background 0.15s;
     }
-    .wx-cell:last-child { border-bottom: none; }
-    .wx-cell:active { background: #f9fafb; }
-    .wx-avatar {
+    .wx-bill-cell:active { background: #f8fafc; }
+    .wx-avatar-circle {
         width: 38px;
         height: 38px;
         border-radius: 50%;
         background: #07c160;
         color: #ffffff;
-        font-size: 17px;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 17px;
+        font-weight: 600;
         flex-shrink: 0;
-        margin-right: 10px;
+        margin-right: 12px;
+        box-shadow: 0 2px 6px rgba(7, 193, 96, 0.25);
     }
-    .wx-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .wx-title-input { font-size: 14px; font-weight: 600; color: #1f2937; width: 100%; }
-    .wx-time-box { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
-    .wx-time-input { font-size: 11px; color: #9ca3af; }
-    .wx-amount-box { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .wx-minus { font-size: 15px; font-weight: 800; color: #111827; }
-    .wx-amount-input { font-size: 16px; font-weight: 800; color: #111827; text-align: right; width: 85px; }
-
-    /* 底部悬浮毛玻璃操作栏 */
-    .app-bottom-bar {
-        position: absolute;
-        bottom: 0; left: 0; right: 0;
-        background: rgba(255, 255, 255, 0.9);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-top: 1px solid rgba(0, 0, 0, 0.06);
-        padding: 10px 14px calc(10px + var(--safe-bottom)) 14px;
+    .wx-content-meta { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .wx-item-note-input {
+        font-size: 14px;
+        font-weight: 600;
+        color: #191919;
+        width: 100%;
+        letter-spacing: -0.2px;
+    }
+    .wx-item-time-stamp {
         display: flex;
-        gap: 10px;
-        z-index: 20;
+        align-items: center;
+        gap: 6px;
+        margin-top: 3px;
+        font-size: 11px;
+        color: #999999;
     }
-    .btn-main {
-        flex: 2;
-        background: var(--app-primary);
+    .wx-amount-wrap {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: 10px;
+    }
+    .wx-minus-flag { font-family: var(--font-num); font-size: 17px; font-weight: 800; color: #111; }
+    .wx-amount-digit-input {
+        font-family: var(--font-num);
+        font-size: 17px;
+        font-weight: 800;
+        color: #111;
+        text-align: right;
+        width: 85px;
+    }
+    .wx-delete-cross {
+        font-size: 12px;
+        color: #cbd5e1;
+        cursor: pointer;
+        padding: 4px 6px;
+        margin-left: 2px;
+        border-radius: 4px;
+    }
+    .wx-delete-cross:hover { color: var(--theme-danger); }
+
+    /* 底部悬浮极简灵动岛胶囊 */
+    .app-floating-capsule {
+        position: absolute;
+        bottom: 16px; left: 16px; right: 16px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 0.5px solid rgba(255, 255, 255, 0.8);
+        border-radius: 28px;
+        padding: 6px 8px;
+        display: flex;
+        gap: 8px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+        z-index: 40;
+    }
+    .capsule-btn-main {
+        flex: 1.8;
+        background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
         color: #ffffff;
         border: none;
-        border-radius: 12px;
+        border-radius: 22px;
         font-size: 14px;
         font-weight: 600;
         padding: 11px 0;
@@ -297,14 +392,15 @@
         justify-content: center;
         gap: 6px;
         cursor: pointer;
-        box-shadow: 0 4px 12px rgba(7, 193, 96, 0.25);
+        box-shadow: 0 4px 14px rgba(7, 193, 96, 0.35);
+        transition: transform 0.15s;
     }
-    .btn-sub {
+    .capsule-btn-sub {
         flex: 1;
-        background: #f3f4f6;
-        color: #374151;
+        background: #f1f3f5;
+        color: #333333;
         border: none;
-        border-radius: 12px;
+        border-radius: 22px;
         font-size: 14px;
         font-weight: 600;
         padding: 11px 0;
@@ -313,300 +409,315 @@
         justify-content: center;
         gap: 4px;
         cursor: pointer;
+        transition: transform 0.15s, background 0.15s;
     }
-    .btn-main:active { transform: scale(0.98); }
-    .btn-sub:active { transform: scale(0.98); background: #e5e7eb; }
+    .capsule-btn-main:active, .capsule-btn-sub:active { transform: scale(0.96); }
 
-    /* ActionSheet 原生操作抽屉 */
-    .action-mask {
+    /* 原生 ActionSheet 抽屉 */
+    .native-actionsheet-overlay {
         position: fixed;
         top: 0; left: 0; width: 100vw; height: 100vh;
-        background: rgba(0,0,0,0.5);
-        backdrop-filter: blur(2px);
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(4px);
         z-index: 1000;
         display: none;
         align-items: flex-end;
         justify-content: center;
     }
-    .action-mask.active { display: flex; }
-    .action-sheet {
+    .native-actionsheet-overlay.active { display: flex; }
+    .native-actionsheet-panel {
         background: #ffffff;
         width: 100%;
         max-width: 440px;
-        border-radius: 20px 20px 0 0;
-        padding: 20px 16px calc(20px + var(--safe-bottom)) 16px;
-        animation: slideUp 0.25s ease-out;
+        border-radius: 24px 24px 0 0;
+        padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 16px)) 16px;
+        animation: actionSheetSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .action-sheet-title { font-size: 13px; color: #9ca3af; text-align: center; margin-bottom: 14px; font-weight: 500; }
-    .action-btn-list { display: flex; flex-direction: column; gap: 8px; }
-    .action-item-btn {
-        background: #f9fafb;
+    @keyframes actionSheetSlide { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-title { font-size: 12px; font-weight: 600; color: #94a3b8; text-align: center; margin-bottom: 14px; }
+    .sheet-options-stack { display: flex; flex-direction: column; gap: 8px; }
+    .sheet-btn {
+        background: #f8fafc;
         border: none;
-        padding: 13px;
-        border-radius: 12px;
+        padding: 14px;
+        border-radius: 14px;
         font-size: 14px;
         font-weight: 600;
-        color: #1f2937;
+        color: #1e293b;
         text-align: left;
         display: flex;
         align-items: center;
         gap: 10px;
         cursor: pointer;
     }
-    .action-item-btn:active { background: #f3f4f6; }
-    .action-danger { color: var(--app-danger); }
-    .action-close {
+    .sheet-btn:active { background: #f1f5f9; }
+    .sheet-btn.danger { color: var(--theme-danger); }
+    .sheet-cancel {
         margin-top: 10px;
-        background: #e5e7eb;
+        background: #edf2f7;
+        color: #475569;
         text-align: center;
         justify-content: center;
-        color: #4b5563;
     }
 
-    /* 灯箱预览 */
-    .lightbox-modal {
+    /* 微信解析弹窗 */
+    .dialog-mask {
         position: fixed;
         top: 0; left: 0; width: 100vw; height: 100vh;
-        background: rgba(0, 0, 0, 0.9);
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(3px);
         z-index: 2000;
         display: none;
         align-items: center;
         justify-content: center;
+        padding: 20px;
     }
-    .lightbox-modal.active { display: flex; }
-    .lightbox-modal img { max-width: 92vw; max-height: 85vh; border-radius: 8px; }
+    .dialog-mask.active { display: flex; }
+    .dialog-window {
+        background: #ffffff;
+        width: 100%;
+        max-width: 380px;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
 
-    /* 微信解析弹窗 */
-    .modal-mask {
+    /* 全屏大图灯箱 */
+    .fullscreen-lightbox {
         position: fixed;
         top: 0; left: 0; width: 100vw; height: 100vh;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 3000;
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 20px;
     }
-    .modal-mask.active { display: flex; }
-    .modal-box {
-        background: #ffffff;
-        width: 100%;
-        max-width: 400px;
-        border-radius: 16px;
-        padding: 20px;
-    }
+    .fullscreen-lightbox.active { display: flex; }
+    .fullscreen-lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 8px; }
 </style>
 </head>
 <body>
 
-<div class="app-container">
-    <!-- 原生顶部 Header -->
-    <div class="app-header">
-        <div class="app-title-box">
-            <span class="app-header-title">房屋租赁结算单</span>
-            <span class="app-header-sub" id="headerSubUnit">物业单元：--</span>
+<div class="app-viewport">
+    <!-- 原生 Header -->
+    <header class="app-header">
+        <div>
+            <div class="header-main-title">房屋租赁结算单</div>
+            <div class="header-sub-tag" id="headerSubUnit">物业单元：702</div>
         </div>
-        <button class="icon-btn" onclick="openActionSheet()" title="功能菜单">⚙️</button>
-    </div>
+        <button class="btn-icon-action" onclick="openActionSheet()" title="管理控制台">⚙️</button>
+    </header>
 
     <!-- 主滚动视图 -->
-    <div class="app-content">
-        <!-- 1. 资产看板 -->
-        <div class="app-card hero-card">
-            <div id="heroBadge" class="hero-badge badge-neutral">结算状态计算中</div>
-            <div id="heroAmount" class="hero-amount">¥ 0.00</div>
-            <div class="hero-split-grid">
-                <div class="hero-split-item">
-                    <div class="hero-split-label">应计费用总额</div>
-                    <div class="hero-split-val" id="statDue">¥ 0.00</div>
+    <main class="app-scroll-content">
+        <!-- 1. 资产结算 Hero 卡片 -->
+        <section class="native-card hero-settle-card" id="heroCard">
+            <div id="heroBadge" class="hero-status-pill pill-neutral">计算对账状态中</div>
+            <div class="hero-main-amount" id="heroAmountWrap">
+                <span class="hero-curr-symbol">¥</span>
+                <span id="heroMainNum">0</span>
+                <span class="hero-amount-cents" id="heroCents">.00</span>
+            </div>
+            <div class="hero-kpi-grid">
+                <div class="hero-kpi-col">
+                    <div class="hero-kpi-label">应计费用总额</div>
+                    <div class="hero-kpi-val" id="statDue">¥ 0.00</div>
                 </div>
-                <div class="hero-split-item">
-                    <div class="hero-split-label">累计已付总额</div>
-                    <div class="hero-split-val" id="statPaid" style="color: var(--app-primary);">¥ 0.00</div>
+                <div class="hero-kpi-col">
+                    <div class="hero-kpi-label">累计已付总额</div>
+                    <div class="hero-kpi-val" id="statPaid" style="color: var(--theme-primary);">¥ 0.00</div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- 2. 租赁双方与周期元信息 -->
-        <div class="app-card">
-            <div class="meta-list">
-                <div class="meta-cell">
-                    <span class="meta-label">物业单元</span>
-                    <input type="text" id="roomNo" class="app-input meta-val" style="width: 100px;" placeholder="房号">
+        <!-- 2. 当事人与租期元信息 -->
+        <section class="native-card">
+            <div class="meta-group-list">
+                <div class="meta-group-row">
+                    <span class="meta-title-label">物业单元</span>
+                    <input type="text" id="roomNo" class="print-input meta-value-box" style="width: 110px;" placeholder="房号">
                 </div>
-                <div class="meta-cell">
-                    <span class="meta-label">出租方（甲方）</span>
-                    <input type="text" id="landlordName" class="app-input meta-val" style="width: 120px;" placeholder="房东姓名">
+                <div class="meta-group-row">
+                    <span class="meta-title-label">出租方（甲方）</span>
+                    <input type="text" id="landlordName" class="print-input meta-value-box" style="width: 120px;" placeholder="房东姓名">
                 </div>
-                <div class="meta-cell">
-                    <span class="meta-label">承租方（乙方）</span>
-                    <input type="text" id="tenantName" class="app-input meta-val" style="width: 120px;" placeholder="租客姓名">
+                <div class="meta-group-row">
+                    <span class="meta-title-label">承租方（乙方）</span>
+                    <input type="text" id="tenantName" class="print-input meta-value-box" style="width: 120px;" placeholder="租客姓名">
                 </div>
-                <div class="meta-cell">
-                    <span class="meta-label">起租交付日</span>
-                    <input type="date" id="startDate" class="app-input meta-val" onchange="onDateChanged()">
+                <div class="meta-group-row">
+                    <span class="meta-title-label">起租交付日</span>
+                    <input type="date" id="startDate" class="print-input meta-value-box" onchange="onDateChanged()">
                 </div>
-                <div class="meta-cell">
-                    <span class="meta-label">结算基准日</span>
-                    <input type="date" id="endDate" class="app-input meta-val" onchange="onDateChanged()">
+                <div class="meta-group-row">
+                    <span class="meta-title-label">结算基准日</span>
+                    <input type="date" id="endDate" class="print-input meta-value-box" onchange="onDateChanged()">
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- 3. 能耗存证原件画廊 -->
-        <div class="app-card">
-            <div style="font-size: 13px; font-weight: 700; color: #374151;">📷 能耗抄表存证原件</div>
-            <div class="evidence-grid">
-                <div class="evidence-item">
-                    <div class="evidence-thumb" onclick="previewImageZoom('imgStart')">
+        <!-- 3. 抄表相册存证区 -->
+        <section class="native-card">
+            <div class="evidence-section-title">
+                <span>📷</span> 能耗抄表存证原件
+            </div>
+            <div class="evidence-cards-row">
+                <div class="meter-polaroid-box">
+                    <div class="meter-img-frame" onclick="zoomImage('imgStart')">
                         <img id="imgStart" src="入住电表读数.jpg" alt="起租表底" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>起租存证</text></svg>'">
-                        <div class="evidence-tip">放大查阅</div>
+                        <div class="meter-img-mask">🔍 放大查阅</div>
                     </div>
                     <input type="file" id="fileStart" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgStart')">
-                    <button class="app-input" style="font-size: 11px; color: var(--app-primary); margin-top: 4px; cursor: pointer;" onclick="document.getElementById('fileStart').click()">更新照片</button>
-                    <div class="evidence-label">起租底数：<span id="labelElecStart">0</span></div>
+                    <span class="meter-upload-link" onclick="document.getElementById('fileStart').click()">更新照片</span>
+                    <div class="meter-reading-tag">起租读数：<span id="labelElecStart">0</span></div>
                 </div>
-                <div class="evidence-item">
-                    <div class="evidence-thumb" onclick="previewImageZoom('imgEnd')">
+
+                <div class="meter-polaroid-box">
+                    <div class="meter-img-frame" onclick="zoomImage('imgEnd')">
                         <img id="imgEnd" src="结算电表读数.jpg" alt="止租表底" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>结算存证</text></svg>'">
-                        <div class="evidence-tip">放大查阅</div>
+                        <div class="meter-img-mask">🔍 放大查阅</div>
                     </div>
                     <input type="file" id="fileEnd" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgEnd')">
-                    <button class="app-input" style="font-size: 11px; color: var(--app-primary); margin-top: 4px; cursor: pointer;" onclick="document.getElementById('fileEnd').click()">更新照片</button>
-                    <div class="evidence-label">结算底数：<span id="labelElecEnd">0</span></div>
+                    <span class="meter-upload-link" onclick="document.getElementById('fileEnd').click()">更新照片</span>
+                    <div class="meter-reading-tag">止租读数：<span id="labelElecEnd">0</span></div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- 4. 分项履约计费抽屉 -->
-        <div class="app-card">
-            <div class="drawer-toggle" onclick="toggleCalcDrawer()">
-                <span>📊 分项履约计费核算</span>
-                <span class="arrow" id="drawerArrow">▼</span>
+        <!-- 4. 分项计费下钻票据卡 -->
+        <section class="native-card">
+            <div class="bill-collapse-header" onclick="toggleBillCollapse()">
+                <h3>📊 分项履约计费核算</h3>
+                <span class="bill-arrow-icon" id="billArrow">▼</span>
             </div>
-            <div class="drawer-body" id="calcDrawerBody">
-                <div class="fee-row">
-                    <div class="fee-row-title">
-                        <span>房屋租金</span>
-                        <span class="fee-row-subtotal" id="subtotalRent">¥ 0.00</span>
+            <div class="bill-items-flow" id="billItemsFlow">
+                <!-- 租金 -->
+                <div class="ticket-bill-item">
+                    <div class="ticket-head">
+                        <span class="ticket-name">房屋租金计费</span>
+                        <span class="ticket-subtotal" id="subtotalRent">¥ 0.00</span>
                     </div>
-                    <div class="fee-row-detail">
-                        履约租期 <input type="number" id="rentMonths" class="app-input" style="width: 45px; background: #e2e8f0; text-align: center;"> 个月
-                        × <input type="number" id="rentPrice" class="app-input" style="width: 60px;"> 元/月
+                    <div class="ticket-desc">
+                        履约租期 <input type="number" id="rentMonths" class="print-input" style="width: 44px; text-align: center; background: #e2e8f0; font-family: var(--font-num);"> 个月 
+                        × <input type="number" id="rentPrice" class="print-input" style="width: 60px; font-family: var(--font-num);"> 元/月
                     </div>
                     <div id="daysRemainingTip" style="font-size: 10px; color: #94a3b8; margin-top: 2px;"></div>
                 </div>
 
-                <div class="fee-row">
-                    <div class="fee-row-title">
-                        <span>能耗·电费 (<input type="number" step="0.1" id="elecRate" class="app-input" style="width: 45px;"> 元/度)</span>
-                        <span class="fee-row-subtotal" id="subtotalElec">¥ 0.00</span>
+                <!-- 电费 -->
+                <div class="ticket-bill-item">
+                    <div class="ticket-head">
+                        <span class="ticket-name">能耗·电费 (<input type="number" step="0.1" id="elecRate" class="print-input" style="width: 44px; font-family: var(--font-num);"> 元/度)</span>
+                        <span class="ticket-subtotal" id="subtotalElec">¥ 0.00</span>
                     </div>
-                    <div class="fee-row-detail">
-                        读数：<input type="number" id="elecStart" class="app-input" style="width: 60px;"> → <input type="number" id="elecEnd" class="app-input" style="width: 65px;">
-                        (用量 <span id="elecUsage" style="font-weight: 700;">0</span> 度)
-                    </div>
-                </div>
-
-                <div class="fee-row">
-                    <div class="fee-row-title">
-                        <span>能耗·水费 (<input type="number" step="0.5" id="waterRate" class="app-input" style="width: 45px;"> 元/吨)</span>
-                        <span class="fee-row-subtotal" id="subtotalWater">¥ 0.00</span>
-                    </div>
-                    <div class="fee-row-detail">
-                        读数：<input type="number" id="waterStart" class="app-input" style="width: 50px;"> → <input type="number" id="waterEnd" class="app-input" style="width: 50px;">
-                        (用量 <span id="waterUsage" style="font-weight: 700;">0</span> 吨)
+                    <div class="ticket-desc">
+                        读数：<input type="number" id="elecStart" class="print-input" style="width: 58px; font-family: var(--font-num);"> → 
+                        <input type="number" id="elecEnd" class="print-input" style="width: 64px; font-family: var(--font-num);"> 
+                        (累计 <span id="elecUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 度)
                     </div>
                 </div>
 
-                <div class="fee-row">
-                    <div class="fee-row-title">
-                        <span>租赁保证金（押金）</span>
-                        <span class="fee-row-subtotal" style="color: var(--app-primary);">已纳入对账冲抵</span>
+                <!-- 水费 -->
+                <div class="ticket-bill-item">
+                    <div class="ticket-head">
+                        <span class="ticket-name">能耗·水费 (<input type="number" step="0.5" id="waterRate" class="print-input" style="width: 44px; font-family: var(--font-num);"> 元/吨)</span>
+                        <span class="ticket-subtotal" id="subtotalWater">¥ 0.00</span>
                     </div>
-                    <div class="fee-row-detail">
-                        交付押金：¥ <input type="number" id="depositAmount" class="app-input" style="width: 70px;">
+                    <div class="ticket-desc">
+                        读数：<input type="number" id="waterStart" class="print-input" style="width: 50px; font-family: var(--font-num);"> → 
+                        <input type="number" id="waterEnd" class="print-input" style="width: 50px; font-family: var(--font-num);"> 
+                        (累计 <span id="waterUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 吨)
+                    </div>
+                </div>
+
+                <!-- 押金 -->
+                <div class="ticket-bill-item">
+                    <div class="ticket-head">
+                        <span class="ticket-name">履约保证金（押金）</span>
+                        <span class="ticket-subtotal" style="color: var(--theme-primary); font-size: 12px;">纳入已收冲抵</span>
+                    </div>
+                    <div class="ticket-desc">
+                        交付押金：¥ <input type="number" id="depositAmount" class="print-input" style="width: 70px; font-family: var(--font-num);">
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- 5. 微信账单明细列表 -->
-        <div class="section-title">
-            <span>履约款项收付对账流水</span>
-            <span class="badge-flow-count" id="flowCountBadge">共 0 笔</span>
+        <div class="flow-section-header">
+            <span class="flow-section-title">履约款项收付对账流水</span>
+            <span class="flow-total-count" id="flowCountBadge">共 0 笔</span>
         </div>
-        <div class="app-card" style="padding: 6px 12px;" id="paymentListContainer">
-            <!-- 动态注入流水行 -->
+        <div id="wxPaymentContainer">
+            <!-- 动态渲染真实微信账单行 -->
         </div>
 
-        <div style="font-size: 11px; text-align: center; color: #9ca3af; margin: 20px 0 10px 0;">
-            本结算凭证经甲乙双方核对无误后生效
+        <div style="font-size: 11px; text-align: center; color: #94a3b8; margin: 24px 0 10px 0;">
+            本结算凭据经双方共同确认核对后有效
         </div>
-    </div>
+    </main>
 
-    <!-- 底部常驻原生操作栏 -->
-    <div class="app-bottom-bar">
-        <button class="btn-main" onclick="openWxParseModal()">
-            <span>📋</span> 解析微信凭证
+    <!-- 底部悬浮极简灵动岛胶囊 -->
+    <div class="app-floating-capsule">
+        <button class="capsule-btn-main" onclick="openWxParseDialog()">
+            <span>📋</span> 解析微信流水
         </button>
-        <button class="btn-sub" onclick="addRow()">
+        <button class="capsule-btn-sub" onclick="addRow()">
             <span>➕</span> 记一笔
         </button>
     </div>
 </div>
 
-<!-- 原生 Action Sheet 操作面板 -->
-<div class="action-mask" id="actionMask" onclick="closeActionSheet(event)">
-    <div class="action-sheet" onclick="event.stopPropagation()">
-        <div class="action-sheet-title">快捷管理与凭据归档</div>
-        <div class="action-btn-list">
-            <button class="action-item-btn" onclick="exportSelfAsHtml(); closeActionSheet();">
+<!-- 原生 Action Sheet 抽屉 -->
+<div class="native-actionsheet-overlay" id="actionMask" onclick="closeActionSheet(event)">
+    <div class="native-actionsheet-panel" onclick="event.stopPropagation()">
+        <div class="sheet-title">快捷管理与数据备份</div>
+        <div class="sheet-options-stack">
+            <button class="sheet-btn" onclick="exportSelfAsHtml(); closeActionSheet();">
                 <span>💾</span> 固化为不可篡改凭据 (只读HTML)
             </button>
-            <button class="action-item-btn" onclick="exportDataAsJson(); closeActionSheet();">
+            <button class="sheet-btn" onclick="exportDataAsJson(); closeActionSheet();">
                 <span>📤</span> 备份账目数据 (JSON)
             </button>
-            <button class="action-item-btn" onclick="triggerJsonImport(); closeActionSheet();">
+            <button class="sheet-btn" onclick="triggerJsonImport(); closeActionSheet();">
                 <span>📥</span> 从备份恢复数据 (JSON)
             </button>
-            <button class="action-item-btn" onclick="window.print(); closeActionSheet();">
+            <button class="sheet-btn" onclick="window.print(); closeActionSheet();">
                 <span>🖨️</span> 打印或导出 PDF
             </button>
-            <button class="action-item-btn action-danger" onclick="clearAllPayments(); closeActionSheet();">
-                <span>🗑️</span> 清空当前历史流水
+            <button class="sheet-btn danger" onclick="clearAllPayments(); closeActionSheet();">
+                <span>🗑️</span> 清空当前全部流水
             </button>
-            <button class="action-item-btn action-danger" onclick="resetToDefaults(); closeActionSheet();">
-                <span>🔄</span> 恢复初始演示模板
+            <button class="sheet-btn danger" onclick="resetToDefaults(); closeActionSheet();">
+                <span>🔄</span> 恢复初始演示账套
             </button>
-            <button class="action-item-btn action-close" onclick="closeActionSheet()">取消</button>
+            <button class="sheet-btn sheet-cancel" onclick="closeActionSheet()">取消</button>
         </div>
     </div>
 </div>
 <input type="file" id="jsonFileInput" accept=".json" style="display: none;" onchange="importDataFromJson(event)">
 
 <!-- 智能解析弹窗 -->
-<div class="modal-mask" id="wxParseModal" onclick="closeWxParseModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
+<div class="dialog-mask" id="wxParseDialog" onclick="closeWxParseDialog(event)">
+    <div class="dialog-window" onclick="event.stopPropagation()">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <span style="font-size: 15px; font-weight: 700;">📋 解析微信账单流水</span>
-            <button class="icon-btn" onclick="closeWxParseModal()">✕</button>
+            <span style="cursor: pointer; font-size: 18px; color: #94a3b8;" onclick="closeWxParseDialog()">✕</span>
         </div>
-        <p style="font-size: 11px; color: #6b7280; margin-bottom: 8px;">
-            直接粘贴微信转账文本（智能兼容缺年份、带空格等格式）：
+        <p style="font-size: 11px; color: #64748b; margin-bottom: 8px;">
+            直接粘贴微信转账文本（智能兼容缺年份、带空格等各种格式）：
         </p>
-        <textarea id="wxPasteInput" rows="6" style="width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 12px; outline: none; font-family: inherit;" placeholder="示例：&#10;转账-转给广州房东 10月29日 23:14 -1500.00&#10;或者：2026年9月1日 19:39 转账 1500"></textarea>
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
-            <button class="btn-sub" style="padding: 8px 14px;" onclick="closeWxParseModal()">取消</button>
-            <button class="btn-main" style="padding: 8px 16px; flex: initial;" onclick="executeWxParse()">🚀 一键解析入库</button>
+        <textarea id="wxPasteInput" rows="6" style="width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 10px; font-size: 12px; outline: none; font-family: inherit; resize: none;" placeholder="示例：&#10;转账-转给广州房东 10月29日 23:14 -1500.00&#10;或者：2026年9月1日 19:39 转账 1500"></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+            <button class="capsule-btn-sub" style="padding: 8px 16px; flex: initial;" onclick="closeWxParseDialog()">取消</button>
+            <button class="capsule-btn-main" style="padding: 8px 18px; flex: initial;" onclick="executeWxParse()">🚀 一键精准解析</button>
         </div>
     </div>
 </div>
 
 <!-- 全屏图片灯箱 -->
-<div class="lightbox-modal" id="imgLightbox" onclick="closeLightbox()">
-    <img id="lightboxImg" src="" alt="放大原件" onclick="event.stopPropagation()">
+<div class="fullscreen-lightbox" id="fullscreenLightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="原件大图" onclick="event.stopPropagation()">
 </div>
 
 <script>
@@ -629,7 +740,7 @@
     };
 
     let state = {};
-    let yearCollapseState = {};
+    let monthCollapseState = {};
 
     function fmt(num) {
         return Number(num || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -717,13 +828,13 @@
         if (state.imgStartData) document.getElementById("imgStart").src = state.imgStartData;
         if (state.imgEndData) document.getElementById("imgEnd").src = state.imgEndData;
 
-        renderTable();
+        renderWxFlowList();
         recalc();
     }
 
-    function renderTable() {
+    function renderWxFlowList() {
         try {
-            const container = document.getElementById("paymentListContainer");
+            const container = document.getElementById("wxPaymentContainer");
             if (!container) return;
             container.innerHTML = "";
 
@@ -732,94 +843,95 @@
 
             if (count === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; padding: 30px 10px; color: #9ca3af; font-size: 13px;">
-                        📄 暂无履约流水记录<br>
+                    <div style="text-align: center; padding: 36px 12px; color: #94a3b8; font-size: 13px;">
+                        📄 暂无对账流水记录<br>
                         <span style="font-size: 11px; color: #cbd5e1; margin-top: 4px; display: inline-block;">
-                            点击下方【📋 解析微信凭证】批量录入
+                            点击下方【📋 解析微信流水】快速批量识别录入
                         </span>
                     </div>
                 `;
                 return;
             }
 
+            // 按年月分组：例如 "2026年10月"
             const groups = {};
             state.payments.forEach((p, idx) => {
-                const year = (p?.date || "").substring(0, 4) || "未分类";
-                if (!groups[year]) groups[year] = [];
-                groups[year].push({ ...p, originalIdx: idx });
+                const dateParts = (p?.date || "").split("-");
+                const monthKey = dateParts.length >= 2 ? `${dateParts[0]}年${parseInt(dateParts[1])}月` : "未分类";
+                if (!groups[monthKey]) groups[monthKey] = [];
+                groups[monthKey].push({ ...p, originalIdx: idx });
             });
 
-            const sortedYears = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-            const latestYear = sortedYears[0];
+            // 按时间排序月份
+            const sortedMonths = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+            const latestMonth = sortedMonths[0];
 
-            sortedYears.forEach(year => {
-                const list = groups[year];
-                const yearSum = list.reduce((sum, curr) => sum + (parseFloat(curr.amount) || 0), 0);
+            sortedMonths.forEach(mKey => {
+                const list = groups[mKey];
+                const monthSum = list.reduce((sum, curr) => sum + (parseFloat(curr.amount) || 0), 0);
 
-                if (yearCollapseState[year] === undefined) {
-                    yearCollapseState[year] = year !== latestYear;
+                if (monthCollapseState[mKey] === undefined) {
+                    monthCollapseState[mKey] = false; // 默认全部展开呈现微信原生流式感
                 }
-                const isCollapsed = yearCollapseState[year];
+                const isCollapsed = monthCollapseState[mKey];
 
-                const groupHeader = document.createElement("div");
-                groupHeader.className = `year-header ${isCollapsed ? 'collapsed' : ''}`;
-                groupHeader.onclick = () => toggleYear(year);
-                groupHeader.innerHTML = `
-                    <span>
-                        <span class="year-arrow">▼</span>
-                        <b>${year}年度</b> (${list.length}笔)
+                const monthHeader = document.createElement("div");
+                monthHeader.className = `wx-month-anchor ${isCollapsed ? 'collapsed' : ''}`;
+                monthHeader.onclick = () => toggleMonth(mKey);
+                monthHeader.innerHTML = `
+                    <span class="wx-month-title">
+                        <b>${mKey}</b>
+                        <span class="wx-month-arrow">▼</span>
                     </span>
-                    <span>小计：¥ ${fmt(yearSum)}</span>
+                    <span style="font-family: var(--font-num); font-size: 11px; color: #94a3b8;">小计 ¥ ${fmt(monthSum)}</span>
                 `;
-                container.appendChild(groupHeader);
+                container.appendChild(monthHeader);
 
-                const groupWrap = document.createElement("div");
-                groupWrap.style.display = isCollapsed ? 'none' : 'block';
+                const listWrap = document.createElement("div");
+                listWrap.style.display = isCollapsed ? 'none' : 'block';
 
                 list.forEach(item => {
                     const idx = item.originalIdx;
-                    const defaultNote = item.note || `转账（付 ${state.landlordName || '房东'}）`;
+                    const defaultNote = item.note || `转账-转给${state.landlordName || '房东'}`;
 
                     const cell = document.createElement("div");
-                    cell.className = "wx-cell";
+                    cell.className = "wx-bill-cell";
                     cell.innerHTML = `
-                        <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
-                            <div class="wx-avatar">¥</div>
-                            <div class="wx-info">
-                                <input type="text" class="app-input wx-title-input" value="${defaultNote}" 
-                                       onchange="updateRow(${idx}, 'note', this.value)" placeholder="款项说明">
-                                <div class="wx-time-box">
-                                    <input type="date" class="app-input wx-time-input" value="${item.date || ''}" 
-                                           onchange="updateRow(${idx}, 'date', this.value)">
-                                    <input type="time" class="app-input wx-time-input" value="${item.time || ''}" 
-                                           style="width: 58px;" onchange="updateRow(${idx}, 'time', this.value)">
-                                </div>
+                        <div class="wx-avatar-circle">¥</div>
+                        <div class="wx-content-meta">
+                            <input type="text" class="print-input wx-item-note-input" value="${defaultNote}" 
+                                   onchange="updateRow(${idx}, 'note', this.value)" placeholder="款项说明">
+                            <div class="wx-item-time-stamp">
+                                <input type="date" class="print-input" style="font-size: 11px; color: #888; padding: 0;" value="${item.date || ''}" 
+                                       onchange="updateRow(${idx}, 'date', this.value)">
+                                <input type="time" class="print-input" style="font-size: 11px; color: #888; width: 56px; padding: 0;" value="${item.time || ''}" 
+                                       onchange="updateRow(${idx}, 'time', this.value)">
                             </div>
                         </div>
-                        <div class="wx-amount-box">
-                            <span class="wx-minus">-</span>
-                            <input type="number" step="0.01" class="app-input wx-amount-input" value="${item.amount || 0}" 
+                        <div class="wx-amount-wrap">
+                            <span class="wx-minus-flag">-</span>
+                            <input type="number" step="0.01" class="print-input wx-amount-digit-input" value="${item.amount || 0}" 
                                    onchange="updateRow(${idx}, 'amount', this.value)">
-                            <button class="icon-btn" onclick="delRow(${idx})" style="font-size: 12px; color: #ef4444; padding: 4px;" title="删除">✕</button>
+                            <span class="wx-delete-cross" onclick="delRow(${idx})" title="删除">✕</span>
                         </div>
                     `;
-                    groupWrap.appendChild(cell);
+                    listWrap.appendChild(cell);
                 });
-                container.appendChild(groupWrap);
+                container.appendChild(listWrap);
             });
         } catch (err) {
-            console.error("渲染表格出错:", err);
+            console.error("渲染微信流水列表出错:", err);
         }
     }
 
-    function toggleYear(year) {
-        yearCollapseState[year] = !yearCollapseState[year];
-        renderTable();
+    function toggleMonth(mKey) {
+        monthCollapseState[mKey] = !monthCollapseState[mKey];
+        renderWxFlowList();
     }
 
-    function toggleCalcDrawer() {
-        const body = document.getElementById("calcDrawerBody");
-        const arrow = document.getElementById("drawerArrow");
+    function toggleBillCollapse() {
+        const body = document.getElementById("billItemsFlow");
+        const arrow = document.getElementById("billArrow");
         const isCollapsed = body.classList.toggle("collapsed");
         arrow.style.transform = isCollapsed ? "rotate(-90deg)" : "rotate(0deg)";
     }
@@ -830,7 +942,7 @@
             const defaultAmt = parseFloat(state.rentPrice) || 0;
             const now = new Date();
             const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            const landlord = state.landlordName ? `转账支出（付 ${state.landlordName}）` : "转账支出";
+            const landlord = state.landlordName ? `转账-转给${state.landlordName}` : "转账支出";
             
             state.payments.unshift({
                 date: baseDate,
@@ -838,16 +950,16 @@
                 amount: defaultAmt,
                 note: landlord
             });
-            renderTable();
+            renderWxFlowList();
             recalc();
         } catch (err) {
-            console.error("记一笔失败:", err);
+            console.error("新增凭据失败:", err);
         }
     }
 
     function delRow(idx) {
         state.payments.splice(idx, 1);
-        renderTable();
+        renderWxFlowList();
         recalc();
     }
 
@@ -859,9 +971,9 @@
 
     function clearAllPayments() {
         if (!state.payments?.length) return alert("暂无可清空的流水！");
-        if (confirm(`确认清空当前全部 ${state.payments.length} 笔流水？`)) {
+        if (confirm(`⚠️ 危险确认：确认彻底清空当前所有 ${state.payments.length} 笔流水？`)) {
             state.payments = [];
-            renderTable();
+            renderWxFlowList();
             recalc();
         }
     }
@@ -904,41 +1016,51 @@
         document.getElementById("statPaid").innerText = "¥ " + fmt(totalPaid);
 
         const diff = totalDue - totalPaid;
+        const heroCard = document.getElementById("heroCard");
         const badge = document.getElementById("heroBadge");
-        const amountEl = document.getElementById("heroAmount");
+        const mainNum = document.getElementById("heroMainNum");
+        const cents = document.getElementById("heroCents");
+
+        const absDiffStr = fmt(Math.abs(diff));
+        const parts = absDiffStr.split(".");
+        mainNum.innerText = parts[0];
+        cents.innerText = "." + parts[1];
 
         if (diff > 0.001) {
-            badge.className = "hero-badge badge-danger";
+            heroCard.className = "native-card hero-settle-card is-danger";
+            badge.className = "hero-status-pill pill-danger";
             badge.innerText = "本期结算净额（承租方应补）";
-            amountEl.innerText = "¥ " + fmt(diff);
-            amountEl.style.color = "var(--app-danger)";
+            mainNum.style.color = "var(--theme-danger)";
+            cents.style.color = "var(--theme-danger)";
         } else if (diff < -0.001) {
-            badge.className = "hero-badge badge-success";
+            heroCard.className = "native-card hero-settle-card";
+            badge.className = "hero-status-pill pill-success";
             badge.innerText = "本期结算净额（出租方应退）";
-            amountEl.innerText = "¥ " + fmt(Math.abs(diff));
-            amountEl.style.color = "var(--app-primary)";
+            mainNum.style.color = "var(--theme-primary)";
+            cents.style.color = "var(--theme-primary)";
         } else {
-            badge.className = "hero-badge badge-neutral";
-            badge.innerText = "双方账目已平（结清）";
-            amountEl.innerText = "¥ 0.00";
-            amountEl.style.color = "#1f2937";
+            heroCard.className = "native-card hero-settle-card";
+            badge.className = "hero-status-pill pill-neutral";
+            badge.innerText = "双方账目已平（已结清）";
+            mainNum.style.color = "#111";
+            cents.style.color = "#111";
         }
 
         saveToStorage();
     }
 
-    function openWxParseModal() {
+    function openWxParseDialog() {
         document.getElementById("wxPasteInput").value = "";
-        document.getElementById("wxParseModal").classList.add("active");
+        document.getElementById("wxParseDialog").classList.add("active");
     }
-    function closeWxParseModal() {
-        document.getElementById("wxParseModal").classList.remove("active");
+    function closeWxParseDialog() {
+        document.getElementById("wxParseDialog").classList.remove("active");
     }
 
     function executeWxParse() {
         try {
             const raw = document.getElementById("wxPasteInput").value;
-            if (!raw.trim()) return alert("请先粘贴凭据内容！");
+            if (!raw.trim()) return alert("请先粘贴微信账单文本！");
 
             const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
             let count = 0;
@@ -949,13 +1071,13 @@
                 let text = line;
                 let date = "";
 
-                // 兼容：2026年10月29日、2026-10-29、2026/10/29、2026 年 10 月 29 日
+                // 智能兼容格式：2026年10月29日、2026-10-29、2026 年 10 月 29 日
                 const fullDateMatch = text.match(/(20\d{2})\s*[-/年]\s*(\d{1,2})\s*[-/月]\s*(\d{1,2})\s*日?/);
                 if (fullDateMatch) {
                     date = `${fullDateMatch[1]}-${String(fullDateMatch[2]).padStart(2, "0")}-${String(fullDateMatch[3]).padStart(2, "0")}`;
                     text = text.replace(fullDateMatch[0], " ");
                 } else {
-                    // 兼容没有年份的格式：10月29日、10 月 29 日
+                    // 兼容微信截图常见的无年份：10月29日、10 月 29 日
                     const shortDateMatch = text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日?/);
                     if (shortDateMatch) {
                         date = `${fallbackYear}-${String(shortDateMatch[1]).padStart(2, "0")}-${String(shortDateMatch[2]).padStart(2, "0")}`;
@@ -980,7 +1102,7 @@
                 }
 
                 let note = text.replace(/[¥￥,-]/g, " ").trim();
-                if (!note) note = `转账支出（付 ${state.landlordName || '房东'}）`;
+                if (!note) note = `转账-转给${state.landlordName || '房东'}`;
 
                 if (amount > 0) {
                     newPayments.push({ date, time, amount, note });
@@ -988,17 +1110,17 @@
                 }
             });
 
-            if (count === 0) return alert("未能识别出有效金额，请核对格式！");
+            if (count === 0) return alert("未能识别出有效金额，请核对输入格式！");
 
             state.payments = [...newPayments, ...(state.payments || [])];
             state.payments.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-            closeWxParseModal();
-            renderTable();
+            closeWxParseDialog();
+            renderWxFlowList();
             recalc();
-            alert(`🎉 成功录入 ${count} 笔对账流水！`);
+            alert(`🎉 成功精准解析入库 ${count} 笔对账流水！`);
         } catch (err) {
-            console.error(err);
+            console.error("解析异常:", err);
             alert("解析异常，请检查文本。");
         }
     }
@@ -1010,15 +1132,15 @@
         document.getElementById("actionMask").classList.remove("active");
     }
 
-    function previewImageZoom(imgId) {
+    function zoomImage(imgId) {
         const el = document.getElementById(imgId);
         if (el) {
             document.getElementById("lightboxImg").src = el.src;
-            document.getElementById("imgLightbox").classList.add("active");
+            document.getElementById("fullscreenLightbox").classList.add("active");
         }
     }
     function closeLightbox() {
-        document.getElementById("imgLightbox").classList.remove("active");
+        document.getElementById("fullscreenLightbox").classList.remove("active");
     }
 
     function handleImgUpload(e, targetId) {
@@ -1040,7 +1162,7 @@
     }
 
     function resetToDefaults() {
-        if (confirm("确定恢复初始模板？已录入的数据将被重置。")) {
+        if (confirm("确定恢复初始演示账套？当前所有修改将被覆盖。")) {
             localStorage.removeItem("rental_app_saved");
             state = JSON.parse(JSON.stringify(INITIAL_DATA));
             render();
@@ -1069,7 +1191,7 @@
                     state = parsed;
                     render();
                     saveToStorage();
-                    alert("数据已成功恢复！");
+                    alert("对账数据已完整恢复！");
                 }
             } catch (err) {
                 alert("无效的备份文件！");
@@ -1081,13 +1203,14 @@
     function exportSelfAsHtml() {
         alert("正在生成只读归档版 HTML...");
         const clone = document.documentElement.cloneNode(true);
-        // 清理掉交互弹窗与管理脚本，只保留纯静态展现
-        clone.querySelectorAll(".action-mask, .modal-mask, .app-bottom-bar, .icon-btn, input[type=file]").forEach(el => el.remove());
-        // 将所有 input 转换为纯文本展示
+        // 清理掉交互弹窗、管理抽屉与底部胶囊
+        clone.querySelectorAll(".native-actionsheet-overlay, .dialog-mask, .app-floating-capsule, .btn-icon-action, input[type=file], .wx-delete-cross, .meter-upload-link").forEach(el => el.remove());
+        // 将所有 input 元素固化为优雅的静态文本展示
         clone.querySelectorAll("input").forEach(inp => {
             const span = document.createElement("span");
             span.innerText = inp.value;
             span.style.fontWeight = inp.style.fontWeight || "600";
+            span.style.fontFamily = inp.style.fontFamily || "inherit";
             inp.parentNode.replaceChild(span, inp);
         });
 
