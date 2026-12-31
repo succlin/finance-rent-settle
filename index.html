@@ -460,14 +460,9 @@
 <body>
 
 <div class="app-viewport">
-    <!-- 原生 Header -->
-    <header class="app-header">
-        <div class="header-title-box">
-            <span class="header-main-title" id="pageMainTitle">房屋租赁结算单</span>
-            <span class="header-sub-tag" id="headerRoomBadge">房号：--</span>
-        </div>
-        <button class="btn-header-action" onclick="openActionSheet()" title="功能菜单">⚙️</button>
-    </header>
+    <!-- 极轻量半透明右上角管理菜单入口（不占顶部垂直高度） -->
+    <button class="btn-header-action" onclick="openActionSheet()" title="管理菜单" 
+            style="position: absolute; top: 12px; right: 14px; z-index: 50; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(0,0,0,0.08);">⚙️</button>
 
     <!-- 4 大 TAB 容器 -->
     <div class="tab-content-container">
@@ -520,30 +515,18 @@
                     <input type="date" id="endDate" class="print-input cell-value" onchange="onDateChanged()">
                 </div>
             </div>
-
-            <!-- 双方签字确认卡 -->
-            <div class="sign-section">
-                <div class="sign-title">双方结算签字确认（电子签署或打印后签字）：</div>
-                <div class="sign-row" style="margin-bottom: 12px;">
-                    <span>租客（乙方）签字：____________</span>
-                    <span>日期：____/____/____</span>
-                </div>
-                <div class="sign-row">
-                    <span>房东（甲方）签字：____________</span>
-                    <span>日期：____/____/____</span>
-                </div>
-            </div>
-            <div style="font-size: 11px; text-align: center; color: #94a3b8; margin: 16px 0 6px 0;">
-                点击右上角 ⚙️ 可生成不可修改的电子确认单
-            </div>
         </section>
 
         <!-- ==========================================
              TAB 2: 付款记录 (Transactions)
              ========================================== -->
         <section class="tab-page" id="tabTransactions">
-            <div class="flow-top-bar">
-                <span class="flow-top-title">微信付款记录</span>
+            <!-- 带一键全部折叠/展开的标题栏 -->
+            <div class="flow-top-bar" onclick="toggleAllMonths()" style="cursor: pointer; user-select: none;">
+                <span class="flow-top-title" style="display: flex; align-items: center; gap: 6px;">
+                    微信付款记录
+                    <span id="allMonthsArrow" style="font-size: 11px; color: var(--theme-primary); font-weight: 600;">[全部折叠]</span>
+                </span>
                 <span class="flow-top-count" id="flowCountBadge">共 0 笔</span>
             </div>
             
@@ -954,6 +937,19 @@
 
     function toggleMonth(mKey) {
         monthCollapseState[mKey] = !monthCollapseState[mKey];
+        renderWxFlowList();
+    }
+
+    function toggleAllMonths() {
+        const keys = Object.keys(monthCollapseState);
+        if (keys.length === 0) return;
+        // 如果有任何一个没折叠，就全部折叠；反之全部展开
+        const hasExpanded = keys.some(k => !monthCollapseState[k]);
+        keys.forEach(k => {
+            monthCollapseState[k] = hasExpanded;
+        });
+        const arrowLabel = document.getElementById("allMonthsArrow");
+        if (arrowLabel) arrowLabel.innerText = hasExpanded ? "[全部展开]" : "[全部折叠]";
         renderWxFlowList();
     }
 
