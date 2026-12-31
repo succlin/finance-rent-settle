@@ -112,23 +112,91 @@
         padding-bottom: calc(110px + var(--safe-bottom)) !important;
     }
 
-    /* 无感高级微底框（Ghost Input）：彻底抛弃生硬虚线，非激活时如印刷排版，激活时微光质感 */
-    .print-input {
-        border: 1px solid transparent;
-        background: rgba(0, 0, 0, 0.03);
+    /* ==========================================================
+       分场景行业顶级原生输入控件体系（彻底消灭灰色补丁膏药）
+       ========================================================== */
+    
+    /* 场景 A：Cell 行无界右对齐录入（房号、房东、租客、日期） */
+    .cell-input {
+        border: none;
+        border-bottom: 1.5px solid transparent;
+        background: transparent !important;
         font-family: inherit;
-        font-size: inherit;
+        font-size: 14px;
         font-weight: 600;
-        color: inherit;
+        color: #111827;
+        text-align: right;
+        outline: none;
+        padding: 4px 0;
+        border-radius: 0;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .cell-input:focus {
+        border-bottom-color: var(--theme-primary);
+    }
+    .cell-input::placeholder {
+        color: #c4c7cc;
+        font-weight: 400;
+    }
+
+    /* 场景 B：微下沉参数计算微胶囊（月数、单价、押金等调节项） */
+    .capsule-input {
+        border: 0.5px solid #d1d5db;
+        background: #f8fafc;
+        font-family: var(--font-num);
+        font-size: 13px;
+        font-weight: 700;
+        color: #1f2937;
+        text-align: center;
         outline: none;
         padding: 3px 6px;
-        border-radius: 6px;
+        border-radius: 8px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
         transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .print-input:focus {
+    .capsule-input:focus {
         background: #ffffff;
         border-color: var(--theme-primary);
-        box-shadow: 0 0 0 2px rgba(7, 193, 96, 0.15);
+        box-shadow: 0 0 0 2.5px rgba(7, 193, 96, 0.18);
+    }
+
+    /* 场景 C：金融级独立大数字抄表盒（电表起止底数） */
+    .meter-input {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        font-family: var(--font-num);
+        font-size: 17px;
+        font-weight: 800;
+        color: #0f172a;
+        text-align: center;
+        outline: none;
+        padding: 6px 0;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .meter-input:focus {
+        border-color: var(--theme-primary);
+        box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.15);
+    }
+
+    /* 场景 D：微信账单无感就地排版编辑框 */
+    .wx-inline-input {
+        border: none;
+        background: transparent !important;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        color: inherit;
+        outline: none;
+        padding: 0;
+        margin: 0;
+        border-radius: 2px;
+        transition: background 0.15s;
+    }
+    .wx-inline-input:focus {
+        background: rgba(7, 193, 96, 0.08) !important;
     }
 
     /* 彻底抹除 iOS/Android 原生 date 与 time 控件的丑陋灰色系统小箭头与多余内边距 */
@@ -561,23 +629,23 @@
                 <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px;">租房基本信息</div>
                 <div class="cell-row">
                     <span class="cell-label">租住房源 (房号)</span>
-                    <input type="text" id="roomNo" class="print-input cell-value" style="width: 100px;" placeholder="房号如 702">
+                    <input type="text" id="roomNo" class="cell-input" style="width: 140px;" placeholder="点击填写房号">
                 </div>
                 <div class="cell-row">
                     <span class="cell-label">房东 (出租方)</span>
-                    <input type="text" id="landlordName" class="print-input cell-value" style="width: 120px;" placeholder="房东姓名">
+                    <input type="text" id="landlordName" class="cell-input" style="width: 140px;" placeholder="点击填写房东">
                 </div>
                 <div class="cell-row">
                     <span class="cell-label">租客 (承租方)</span>
-                    <input type="text" id="tenantName" class="print-input cell-value" style="width: 120px;" placeholder="租客姓名">
+                    <input type="text" id="tenantName" class="cell-input" style="width: 140px;" placeholder="点击填写租客">
                 </div>
                 <div class="cell-row">
                     <span class="cell-label">入住日期</span>
-                    <input type="date" id="startDate" class="print-input cell-value" onchange="onDateChanged()">
+                    <input type="date" id="startDate" class="cell-input" style="width: 140px; cursor: pointer;" onchange="onDateChanged()">
                 </div>
                 <div class="cell-row">
                     <span class="cell-label">退租日期</span>
-                    <input type="date" id="endDate" class="print-input cell-value" onchange="onDateChanged()">
+                    <input type="date" id="endDate" class="cell-input" style="width: 140px; cursor: pointer;" onchange="onDateChanged()">
                 </div>
             </div>
         </section>
@@ -597,9 +665,9 @@
                     </div>
                     <div class="ticket-calc-row">
                         在租时长 
-                        <input type="number" id="rentMonths" class="print-input" style="width: 52px; text-align: center; font-family: var(--font-num);"> 个月 
+                        <input type="number" id="rentMonths" class="capsule-input" style="width: 54px;"> 个月 
                         × 
-                        <input type="number" id="rentPrice" class="print-input" style="width: 70px; text-align: center; font-family: var(--font-num);"> 元/月
+                        <input type="number" id="rentPrice" class="capsule-input" style="width: 72px;"> 元/月
                     </div>
                     <div id="daysRemainingTip" style="font-size: 11px; color: #94a3b8; margin-top: 4px;"></div>
                 </div>
@@ -610,32 +678,32 @@
                         <span class="ticket-title">电费结算</span>
                         <span class="ticket-subtotal" id="subtotalElec">¥ 0.00</span>
                     </div>
-                    <div class="ticket-calc-row" style="margin-bottom: 6px;">
+                    <div class="ticket-calc-row" style="margin-bottom: 8px;">
                         电费单价：
-                        <input type="number" step="0.1" id="elecRate" class="print-input" style="width: 52px; text-align: center; font-family: var(--font-num);"> 元/度 
+                        <input type="number" step="0.1" id="elecRate" class="capsule-input" style="width: 54px;"> 元/度 
                         （用电量 <b id="elecUsage" style="color: #111; font-family: var(--font-num);">0</b> 度）
                     </div>
 
-                    <!-- 规范底数输入区与照片卡 -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                    <!-- 金融级独立大数字抄表盒与高清存证原件 -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
                         <div class="photo-card" style="padding: 10px; margin: 0; background: #ffffff;">
-                            <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 5px;">入住表底数</div>
-                            <input type="number" id="elecStart" class="print-input" style="width: 100%; text-align: center; font-size: 16px; font-weight: 700; padding: 4px 0; font-family: var(--font-num);">
+                            <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 6px;">入住表底数</div>
+                            <input type="number" id="elecStart" class="meter-input" placeholder="0">
                             <div class="photo-frame" style="margin-top: 8px;" onclick="zoomImage('imgStart')">
                                 <img id="imgStart" src="入住电表读数.jpg" alt="入住电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传</text></svg>'">
                             </div>
                             <input type="file" id="fileStart" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgStart')">
-                            <span class="photo-link" style="font-size: 11px; margin-top: 6px;" onclick="document.getElementById('fileStart').click()">📷 更换原件</span>
+                            <span class="photo-link" style="font-size: 11px; margin-top: 6px;" onclick="document.getElementById('fileStart').click()">📷 更换照片</span>
                         </div>
 
                         <div class="photo-card" style="padding: 10px; margin: 0; background: #ffffff;">
-                            <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 5px;">退租表底数</div>
-                            <input type="number" id="elecEnd" class="print-input" style="width: 100%; text-align: center; font-size: 16px; font-weight: 700; padding: 4px 0; font-family: var(--font-num);">
+                            <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 6px;">退租表底数</div>
+                            <input type="number" id="elecEnd" class="meter-input" placeholder="0">
                             <div class="photo-frame" style="margin-top: 8px;" onclick="zoomImage('imgEnd')">
                                 <img id="imgEnd" src="结算电表读数.jpg" alt="退租电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传</text></svg>'">
                             </div>
                             <input type="file" id="fileEnd" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgEnd')">
-                            <span class="photo-link" style="font-size: 11px; margin-top: 6px;" onclick="document.getElementById('fileEnd').click()">📷 更换原件</span>
+                            <span class="photo-link" style="font-size: 11px; margin-top: 6px;" onclick="document.getElementById('fileEnd').click()">📷 更换照片</span>
                         </div>
                     </div>
                 </div>
@@ -647,9 +715,9 @@
                         <span class="ticket-subtotal" id="subtotalWater">¥ 0.00</span>
                     </div>
                     <div class="ticket-calc-row">
-                        单价：<input type="number" step="0.5" id="waterRate" class="print-input" style="width: 48px; text-align: center; font-family: var(--font-num);"> 元/吨 ｜ 
-                        读数：<input type="number" id="waterStart" class="print-input" style="width: 50px; text-align: center; font-family: var(--font-num);"> → 
-                        <input type="number" id="waterEnd" class="print-input" style="width: 50px; text-align: center; font-family: var(--font-num);"> 
+                        单价：<input type="number" step="0.5" id="waterRate" class="capsule-input" style="width: 50px;"> 元/吨 ｜ 
+                        读数：<input type="number" id="waterStart" class="capsule-input" style="width: 52px;"> → 
+                        <input type="number" id="waterEnd" class="capsule-input" style="width: 52px;"> 
                         (用水 <span id="waterUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 吨)
                     </div>
                 </div>
@@ -661,7 +729,7 @@
                         <span class="ticket-subtotal" style="color: var(--theme-primary); font-size: 12px;">从总费用中扣减</span>
                     </div>
                     <div class="ticket-calc-row">
-                        实交押金：¥ <input type="number" id="depositAmount" class="print-input" style="width: 85px; text-align: center; font-family: var(--font-num);">
+                        实交押金：¥ <input type="number" id="depositAmount" class="capsule-input" style="width: 80px;">
                     </div>
                 </div>
             </div>
@@ -1062,18 +1130,18 @@
                     cell.innerHTML = `
                         <div class="wx-avatar-icon">¥</div>
                         <div class="wx-item-center">
-                            <input type="text" class="print-input wx-item-title" value="${defaultNote}" 
+                            <input type="text" class="wx-inline-input wx-item-title" value="${defaultNote}" 
                                    onchange="updateRow(${idx}, 'note', this.value)" placeholder="款项说明">
                             <div class="wx-item-time-stamp">
-                                <input type="date" class="print-input" style="font-size: 11px; color: #888; padding: 0;" value="${item.date || ''}" 
+                                <input type="date" class="wx-inline-input" style="font-size: 11px; color: #888;" value="${item.date || ''}" 
                                        onchange="updateRow(${idx}, 'date', this.value)">
-                                <input type="time" class="print-input" style="font-size: 11px; color: #888; width: 56px; padding: 0;" value="${item.time || ''}" 
+                                <input type="time" class="wx-inline-input" style="font-size: 11px; color: #888; width: 52px;" value="${item.time || ''}" 
                                        onchange="updateRow(${idx}, 'time', this.value)">
                             </div>
                         </div>
                         <div class="wx-item-amount-box">
                             <span style="font-family: var(--font-num); font-size: 16px; font-weight: 800; color: #111;">-</span>
-                            <input type="number" step="0.01" class="print-input wx-amount-text" value="${item.amount || 0}" 
+                            <input type="number" step="0.01" class="wx-inline-input wx-amount-text" value="${item.amount || 0}" 
                                    onchange="updateRow(${idx}, 'amount', this.value)">
                             <span style="font-size: 13px; color: #cbd5e1; cursor: pointer; padding: 4px;" onclick="delRow(${idx})" title="删除">✕</span>
                         </div>
