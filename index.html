@@ -483,7 +483,7 @@
     <div class="tab-content-container">
 
         <!-- ==========================================
-             TAB 1: 结算单 (Overview)
+             TAB 1: 结算单 (权威交付凭证，丰满且逻辑严密)
              ========================================== -->
         <section class="tab-page active" id="tabOverview">
             <!-- 资产看板 Hero 卡片 -->
@@ -506,9 +506,54 @@
                 </div>
             </div>
 
+            <!-- 结算收支核算依据清单（补齐关键说服力依据） -->
+            <div class="native-card">
+                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 8px;">费用核算收支明细</div>
+                
+                <div class="cell-row">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: #1e293b;">房屋租金</div>
+                        <div style="font-size: 11px; color: #8e8e93;" id="overviewRentDesc">住满 0 个月 × 0 元/月</div>
+                    </div>
+                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700;" id="overviewRentVal">¥ 0.00</div>
+                </div>
+
+                <div class="cell-row">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: #1e293b;">用电费用</div>
+                        <div style="font-size: 11px; color: #8e8e93;" id="overviewElecDesc">用电 0 度 (单价 1.5 元)</div>
+                    </div>
+                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700;" id="overviewElecVal">¥ 0.00</div>
+                </div>
+
+                <div class="cell-row">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: #1e293b;">用水费用</div>
+                        <div style="font-size: 11px; color: #8e8e93;" id="overviewWaterDesc">用水 0 吨</div>
+                    </div>
+                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700;" id="overviewWaterVal">¥ 0.00</div>
+                </div>
+
+                <div class="cell-row" style="background: rgba(7, 193, 96, 0.04); margin: 4px -6px; padding: 8px 6px; border-radius: 8px;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--theme-primary);">押金冲抵扣减</div>
+                        <div style="font-size: 11px; color: #8e8e93;">实交租房保证金</div>
+                    </div>
+                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700; color: var(--theme-primary);" id="overviewDepositVal">- ¥ 0.00</div>
+                </div>
+
+                <div class="cell-row" style="background: rgba(7, 193, 96, 0.04); margin: 4px -6px; padding: 8px 6px; border-radius: 8px;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--theme-primary);">微信转账已付</div>
+                        <div style="font-size: 11px; color: #8e8e93;" id="overviewPaidCountDesc">已核对 0 笔流水</div>
+                    </div>
+                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700; color: var(--theme-primary);" id="overviewPaidVal">- ¥ 0.00</div>
+                </div>
+            </div>
+
             <!-- 租房核心信息卡片 -->
             <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px;">租房信息</div>
+                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px;">租房基本信息</div>
                 <div class="cell-row">
                     <span class="cell-label">租住房源 (房号)</span>
                     <input type="text" id="roomNo" class="print-input cell-value" style="width: 100px;" placeholder="房号如 702">
@@ -530,46 +575,10 @@
                     <input type="date" id="endDate" class="print-input cell-value" onchange="onDateChanged()">
                 </div>
             </div>
-
-            <!-- 沉浸式账单底部收尾凭证栏（消灭悬空感） -->
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 6px 6px 6px; margin-top: 4px;">
-                <span style="font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 4px;">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07c160" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    数据实时自动核算
-                </span>
-                <button class="sheet-btn" style="padding: 6px 14px; font-size: 12px; border-radius: 20px; background: #ffffff; color: #334155; border: 0.5px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.03);" onclick="openActionSheet()">
-                    ⚙️ 凭据导出与管理
-                </button>
-            </div>
         </section>
 
         <!-- ==========================================
-             TAB 2: 付款记录 (Transactions)
-             ========================================== -->
-        <section class="tab-page" id="tabTransactions">
-            <div class="flow-top-bar" onclick="toggleAllMonths()" style="cursor: pointer; user-select: none;">
-                <span class="flow-top-title" style="display: flex; align-items: center; gap: 6px;">
-                    微信付款记录
-                    <span id="allMonthsArrow" style="font-size: 11px; color: var(--theme-primary); font-weight: 600;">[全部折叠]</span>
-                </span>
-                <span class="flow-top-count" id="flowCountBadge">共 0 笔</span>
-            </div>
-            
-            <div id="wxPaymentContainer"></div>
-
-            <!-- 悬浮快捷记账胶囊 -->
-            <div class="tab2-fab-bar">
-                <button class="fab-btn fab-btn-sub" onclick="addRow()">
-                    <span>➕</span> 手动记一笔
-                </button>
-                <button class="fab-btn" onclick="openWxParseDialog()">
-                    <span>📋</span> 导入微信记录
-                </button>
-            </div>
-        </section>
-
-        <!-- ==========================================
-             TAB 3: 费用与抄表 (彻底抹平生硬虚线)
+             TAB 2: 费用与抄表 (Calculation & Evidence)
              ========================================== -->
         <section class="tab-page" id="tabCalculation">
             <div class="native-card">
@@ -653,9 +662,74 @@
             </div>
         </section>
 
+        <!-- ==========================================
+             TAB 3: 付款记录 (Transactions)
+             ========================================== -->
+        <section class="tab-page" id="tabTransactions">
+            <div class="flow-top-bar" onclick="toggleAllMonths()" style="cursor: pointer; user-select: none;">
+                <span class="flow-top-title" style="display: flex; align-items: center; gap: 6px;">
+                    微信付款记录
+                    <span id="allMonthsArrow" style="font-size: 11px; color: var(--theme-primary); font-weight: 600;">[全部折叠]</span>
+                </span>
+                <span class="flow-top-count" id="flowCountBadge">共 0 笔</span>
+            </div>
+            
+            <div id="wxPaymentContainer"></div>
+
+            <div class="tab2-fab-bar">
+                <button class="fab-btn fab-btn-sub" onclick="addRow()">
+                    <span>➕</span> 手动记一笔
+                </button>
+                <button class="fab-btn" onclick="openWxParseDialog()">
+                    <span>📋</span> 导入微信记录
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 4: 凭据管理 (新独立TAB：彻底解决红框悬空痛点)
+             ========================================== -->
+        <section class="tab-page" id="tabManage">
+            <div class="native-card">
+                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">💾 凭据固化与导出</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="sheet-btn" onclick="exportSelfAsHtml()">
+                        <span>📄</span> 生成不可篡改只读电子确认单 (HTML)
+                    </button>
+                    <button class="sheet-btn" onclick="window.print()">
+                        <span>🖨️</span> 打印或导出为 PDF 文件
+                    </button>
+                </div>
+            </div>
+
+            <div class="native-card">
+                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">📦 数据备份与恢复</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="sheet-btn" onclick="exportDataAsJson()">
+                        <span>📤</span> 备份账目数据到本地 (JSON)
+                    </button>
+                    <button class="sheet-btn" onclick="triggerJsonImport()">
+                        <span>📥</span> 从备份文件恢复数据 (JSON)
+                    </button>
+                </div>
+            </div>
+
+            <div class="native-card">
+                <div style="font-size: 14px; font-weight: 700; color: #ef4444; margin-bottom: 12px;">⚠️ 危险操作</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="sheet-btn danger" onclick="clearAllPayments()">
+                        <span>🗑️</span> 清空当前全部付款流水记录
+                    </button>
+                    <button class="sheet-btn danger" onclick="resetToDefaults()">
+                        <span>🔄</span> 恢复初始演示账单
+                    </button>
+                </div>
+            </div>
+        </section>
+
     </div>
 
-    <!-- 底部原生单色矢量 SVG TabBar（彻底消灭彩色大杂烩 Emoji） -->
+    <!-- 底部原生 4-Tab 黄金单色矢量导航栏 -->
     <nav class="app-bottom-tabbar">
         <div class="tab-item active" onclick="switchTab('tabOverview')">
             <svg class="tab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -663,15 +737,8 @@
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="16" y1="13" x2="8" y2="13"></line>
                 <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
             </svg>
             <span class="tab-text">结算单</span>
-        </div>
-        <div class="tab-item" onclick="switchTab('tabTransactions')">
-            <svg class="tab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-            </svg>
-            <span class="tab-text">付款记录</span>
         </div>
         <div class="tab-item" onclick="switchTab('tabCalculation')">
             <svg class="tab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -681,12 +748,21 @@
                 <path d="M16 10h.01"></path>
                 <path d="M12 10h.01"></path>
                 <path d="M8 10h.01"></path>
-                <path d="M12 14h.01"></path>
-                <path d="M8 14h.01"></path>
-                <path d="M12 18h.01"></path>
-                <path d="M8 18h.01"></path>
             </svg>
             <span class="tab-text">费用与抄表</span>
+        </div>
+        <div class="tab-item" onclick="switchTab('tabTransactions')">
+            <svg class="tab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span class="tab-text">付款记录</span>
+        </div>
+        <div class="tab-item" onclick="switchTab('tabManage')">
+            <svg class="tab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="tab-text">凭据管理</span>
         </div>
     </nav>
 </div>
@@ -819,8 +895,9 @@
 
             const tabIndexMap = {
                 'tabOverview': 0,
-                'tabTransactions': 1,
-                'tabCalculation': 2
+                'tabCalculation': 1,
+                'tabTransactions': 2,
+                'tabManage': 3
             };
             const idx = tabIndexMap[tabId] ?? 0;
             document.querySelectorAll(".tab-item").forEach((item, i) => {
@@ -1074,6 +1151,18 @@
 
         const totalPaid = (state.payments || []).reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
         document.getElementById("statPaid").innerText = "¥ " + fmt(totalPaid);
+
+        // 实时同步 Tab 1 结算单正文的收支核算卡片
+        const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+        setText("overviewRentVal", "¥ " + fmt(rentSub));
+        setText("overviewRentDesc", `在租 ${state.rentMonths || 0} 个月 × ${state.rentPrice || 0} 元/月`);
+        setText("overviewElecVal", "¥ " + fmt(elecSub));
+        setText("overviewElecDesc", `用电 ${Number(elecUsed).toLocaleString()} 度 (单价 ${state.elecRate || 0} 元)`);
+        setText("overviewWaterVal", "¥ " + fmt(waterSub));
+        setText("overviewWaterDesc", `用水 ${Number(waterUsed).toLocaleString()} 吨`);
+        setText("overviewDepositVal", "- ¥ " + fmt(state.depositAmount || 0));
+        setText("overviewPaidVal", "- ¥ " + fmt(totalPaid));
+        setText("overviewPaidCountDesc", `已核对 ${(state.payments || []).length} 笔微信流水`);
 
         const diff = totalDue - totalPaid;
         const heroCard = document.getElementById("heroCard");
