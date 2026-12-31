@@ -148,6 +148,23 @@
         padding-bottom: calc(110px + var(--safe-bottom)) !important;
     }
 
+    /* 微信账单级纯净流式时间戳（彻底终结 input 宽度截断） */
+    .wx-item-time-stamp {
+        font-family: var(--font-text);
+        font-size: 12px;
+        color: var(--color-sub);
+        margin-top: 3px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        user-select: none;
+    }
+    .wx-item-time-stamp:active {
+        opacity: 0.6;
+    }
+
     /* 场景 A：Cell 行无界右对齐录入 */
     .cell-input {
         border: none;
@@ -1241,17 +1258,19 @@
 
                     const cell = document.createElement("div");
                     cell.className = "wx-item-cell";
+                    // 格式化展示时间，纯正微信质感：2026/10/29 23:14
+                    const displayDate = (item.date || "").replace(/-/g, "/");
+                    const displayTime = item.time ? ` ${item.time}` : "";
+                    const fullTimeStr = (displayDate + displayTime) || "未设时间";
+
                     cell.innerHTML = `
                         <div class="wx-avatar-icon">¥</div>
                         <div class="wx-item-center" style="flex: 1; min-width: 0;">
                             <input type="text" class="wx-inline-input wx-item-title" value="${defaultNote}" 
                                    style="font-size: 14px; font-weight: 500; color: var(--color-heading); width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
                                    onchange="updateRow(${idx}, 'note', this.value)" placeholder="款项说明">
-                            <div class="wx-item-time-stamp" style="display: flex; align-items: center; gap: 4px; overflow: visible;">
-                                <input type="date" class="wx-inline-input" style="width: 76px; flex-shrink: 0;" value="${item.date || ''}" 
-                                       onchange="updateRow(${idx}, 'date', this.value)">
-                                <input type="time" class="wx-inline-input" style="width: 46px; flex-shrink: 0;" value="${item.time || ''}" 
-                                       onchange="updateRow(${idx}, 'time', this.value)">
+                            <div class="wx-item-time-stamp" onclick="editRowDateTime(${idx})" title="点击修改时间">
+                                <span>${fullTimeStr}</span>
                             </div>
                         </div>
                         <div class="wx-item-amount-box" style="display: flex; align-items: center; flex-shrink: 0;">
@@ -1377,6 +1396,21 @@
         if (!state.payments[idx]) return;
         state.payments[idx][key] = key === "amount" ? (parseFloat(val) || 0) : val;
         recalc();
+    }
+
+   // 点击时间直接修改（优雅无缝）
+    function editRowDateTime(idx) {
+        const item = state.payments[idx];
+        if (!item) return;
+        const cur = `${item.date || ''} ${item.time || ''}`.trim();
+        const input = prompt("修改该笔记录的日期时间（格式：YYYY-MM-DD HH:mm）：", cur);
+        if (input !== null && input.trim()) {
+            const parts = input.trim().split(/\s+/);
+            if (parts[0]) item.date = parts[0].replace(/\//g, "-");
+            if (parts[1]) item.time = parts[1];
+            renderWxFlowList();
+            recalc();
+        }
     }
 
     function clearAllPayments() {
