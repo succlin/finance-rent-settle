@@ -460,11 +460,7 @@
 <body>
 
 <div class="app-viewport">
-    <!-- 极轻量半透明右上角管理菜单入口（不占顶部垂直高度） -->
-    <button class="btn-header-action" onclick="openActionSheet()" title="管理菜单" 
-            style="position: absolute; top: 12px; right: 14px; z-index: 50; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(0,0,0,0.08);">⚙️</button>
-
-    <!-- 4 大 TAB 容器 -->
+    <!-- 3 大 TAB 容器 -->
     <div class="tab-content-container">
 
         <!-- ==========================================
@@ -515,13 +511,35 @@
                     <input type="date" id="endDate" class="print-input cell-value" onchange="onDateChanged()">
                 </div>
             </div>
+
+            <!-- 页面底部管理功能卡片（消灭悬浮齿轮） -->
+            <div class="native-card" style="padding: 12px 16px;">
+                <div style="font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px;">⚙️ 账单管理与凭证导出</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="exportSelfAsHtml()">
+                        <span>💾</span> 导出电子确认单
+                    </button>
+                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="window.print()">
+                        <span>🖨️</span> 打印或导出 PDF
+                    </button>
+                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="exportDataAsJson()">
+                        <span>📤</span> 备份账目 (JSON)
+                    </button>
+                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="triggerJsonImport()">
+                        <span>📥</span> 恢复数据 (JSON)
+                    </button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--border-color);">
+                    <button class="print-input" style="font-size: 11px; color: var(--theme-danger); cursor: pointer;" onclick="clearAllPayments()">清空所有流水</button>
+                    <button class="print-input" style="font-size: 11px; color: #94a3b8; cursor: pointer;" onclick="resetToDefaults()">恢复初始账单</button>
+                </div>
+            </div>
         </section>
 
         <!-- ==========================================
              TAB 2: 付款记录 (Transactions)
              ========================================== -->
         <section class="tab-page" id="tabTransactions">
-            <!-- 带一键全部折叠/展开的标题栏 -->
             <div class="flow-top-bar" onclick="toggleAllMonths()" style="cursor: pointer; user-select: none;">
                 <span class="flow-top-title" style="display: flex; align-items: center; gap: 6px;">
                     微信付款记录
@@ -530,9 +548,7 @@
                 <span class="flow-top-count" id="flowCountBadge">共 0 笔</span>
             </div>
             
-            <div id="wxPaymentContainer">
-                <!-- 动态注入微信账单行 -->
-            </div>
+            <div id="wxPaymentContainer"></div>
 
             <!-- 悬浮快捷记账胶囊 -->
             <div class="tab2-fab-bar">
@@ -546,11 +562,11 @@
         </section>
 
         <!-- ==========================================
-             TAB 3: 费用明细 (Calculation)
+             TAB 3: 费用与抄表 (Calculation & Evidence 一体化)
              ========================================== -->
         <section class="tab-page" id="tabCalculation">
             <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">分项费用计算明细</div>
+                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">费用核算与抄表存证</div>
 
                 <!-- 房租 -->
                 <div class="ticket-block">
@@ -565,7 +581,7 @@
                     <div id="daysRemainingTip" style="font-size: 10px; color: #94a3b8; margin-top: 3px;"></div>
                 </div>
 
-                <!-- 电费 -->
+                <!-- 电费（图文一体化存证） -->
                 <div class="ticket-block">
                     <div class="ticket-header">
                         <span class="ticket-title">电费结算 (<input type="number" step="0.1" id="elecRate" class="print-input" style="width: 44px; font-family: var(--font-num);"> 元/度)</span>
@@ -575,6 +591,26 @@
                         读数：<input type="number" id="elecStart" class="print-input" style="width: 58px; font-family: var(--font-num);"> → 
                         <input type="number" id="elecEnd" class="print-input" style="width: 64px; font-family: var(--font-num);"> 
                         (实际用电 <span id="elecUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 度)
+                    </div>
+
+                    <!-- 电表照片存证原件直观展示 -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 0.5px dashed var(--border-color);">
+                        <div class="photo-card" style="padding: 6px; margin: 0;">
+                            <div class="photo-frame" onclick="zoomImage('imgStart')">
+                                <img id="imgStart" src="入住电表读数.jpg" alt="入住电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传</text></svg>'">
+                                <div class="photo-badge">🔍 入住底数 <span id="labelElecStart">0</span></div>
+                            </div>
+                            <input type="file" id="fileStart" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgStart')">
+                            <span class="photo-link" style="font-size: 10px;" onclick="document.getElementById('fileStart').click()">更换照片</span>
+                        </div>
+                        <div class="photo-card" style="padding: 6px; margin: 0;">
+                            <div class="photo-frame" onclick="zoomImage('imgEnd')">
+                                <img id="imgEnd" src="结算电表读数.jpg" alt="退租电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传</text></svg>'">
+                                <div class="photo-badge">🔍 退租底数 <span id="labelElecEnd">0</span></div>
+                            </div>
+                            <input type="file" id="fileEnd" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgEnd')">
+                            <span class="photo-link" style="font-size: 10px;" onclick="document.getElementById('fileEnd').click()">更换照片</span>
+                        </div>
                     </div>
                 </div>
 
@@ -604,39 +640,9 @@
             </div>
         </section>
 
-        <!-- ==========================================
-             TAB 4: 抄表照片 (Evidence)
-             ========================================== -->
-        <section class="tab-page" id="tabEvidence">
-            <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">📷 电表抄表照片存证</div>
-                <div class="photo-grid">
-                    <div class="photo-card">
-                        <div class="photo-frame" onclick="zoomImage('imgStart')">
-                            <img id="imgStart" src="入住电表读数.jpg" alt="入住电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传照片</text></svg>'">
-                            <div class="photo-badge">🔍 点击看大图</div>
-                        </div>
-                        <input type="file" id="fileStart" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgStart')">
-                        <span class="photo-link" onclick="document.getElementById('fileStart').click()">更换照片</span>
-                        <div class="photo-label">入住底数：<span id="labelElecStart">0</span></div>
-                    </div>
-
-                    <div class="photo-card">
-                        <div class="photo-frame" onclick="zoomImage('imgEnd')">
-                            <img id="imgEnd" src="结算电表读数.jpg" alt="退租电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传照片</text></svg>'">
-                            <div class="photo-badge">🔍 点击看大图</div>
-                        </div>
-                        <input type="file" id="fileEnd" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgEnd')">
-                        <span class="photo-link" onclick="document.getElementById('fileEnd').click()">更换照片</span>
-                        <div class="photo-label">退租底数：<span id="labelElecEnd">0</span></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
     </div>
 
-    <!-- 底部原生 TabBar -->
+    <!-- 底部 3-Tab 黄金导航栏 -->
     <nav class="app-bottom-tabbar">
         <div class="tab-item active" onclick="switchTab('tabOverview')">
             <span class="tab-icon">📑</span>
@@ -648,11 +654,7 @@
         </div>
         <div class="tab-item" onclick="switchTab('tabCalculation')">
             <span class="tab-icon">🧮</span>
-            <span class="tab-text">费用明细</span>
-        </div>
-        <div class="tab-item" onclick="switchTab('tabEvidence')">
-            <span class="tab-icon">📷</span>
-            <span class="tab-text">抄表照片</span>
+            <span class="tab-text">费用与抄表</span>
         </div>
     </nav>
 </div>
@@ -786,25 +788,12 @@
             const tabIndexMap = {
                 'tabOverview': 0,
                 'tabTransactions': 1,
-                'tabCalculation': 2,
-                'tabEvidence': 3
+                'tabCalculation': 2
             };
             const idx = tabIndexMap[tabId] ?? 0;
             document.querySelectorAll(".tab-item").forEach((item, i) => {
                 item.classList.toggle("active", i === idx);
             });
-
-            // 安全防御赋值：若元素已移除则静默跳过
-            const titleEl = document.getElementById("pageMainTitle");
-            if (titleEl) {
-                const titleMap = {
-                    'tabOverview': '房屋租赁结算单',
-                    'tabTransactions': '付款记录明细',
-                    'tabCalculation': '费用核算明细',
-                    'tabEvidence': '电表抄表照片'
-                };
-                titleEl.innerText = titleMap[tabId] || '房屋租赁结算单';
-            }
         } catch (err) {
             console.error("切换 Tab 异常:", err);
         }
