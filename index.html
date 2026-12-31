@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Rent Settlement</title>
 <style>
+    /* ==========================================================
+       行业顶级移动金融排版规范系统 (Typography Design System)
+       ========================================================== */
     :root {
+        /* 主题色彩系统 */
         --theme-primary: #07c160;
         --theme-danger: #fa5151;
         --theme-danger-bg: #fff1f0;
@@ -13,11 +17,27 @@
         --bg-viewport: #0f172a;
         --bg-page: #f5f6f8;
         --bg-card: #ffffff;
-        --text-main: #191919;
-        --text-sub: #8e8e93;
         --border-color: rgba(0, 0, 0, 0.06);
-        --font-num: "SF Pro Rounded", "DIN Alternate", -apple-system, system-ui, sans-serif;
         --safe-bottom: env(safe-area-inset-bottom, 16px);
+
+        /* 字体栈双引擎 */
+        --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --font-num: "SF Pro Rounded", "DIN Alternate", -apple-system, "Segoe UI", Roboto, sans-serif;
+
+        /* 标准化 7 级字号阶梯 (Typographic Scale) */
+        --text-hero: 36px;       /* 结算单核心大数字 */
+        --text-title-l: 17px;    /* 金融账单条目金额、重要小计 */
+        --text-title-m: 15px;    /* 卡片大标题、分栏标题 */
+        --text-body: 14px;       /* 核心正文、表单行主说明 */
+        --text-callout: 13px;    /* 计算胶囊调节项数值 */
+        --text-caption: 12px;    /* 辅助说明小字、月份小计 */
+        --text-micro: 10px;      /* TabBar 标签、极微标签 */
+
+        /* 颜色与对比度秩序 */
+        --color-heading: #111827;   /* 主标题与核心数字（深黑） */
+        --color-body: #374151;      /* 常规正文 */
+        --color-sub: #8e8e93;       /* 弱化说明与时间戳 */
+        --color-placeholder: #c4c7cc;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
@@ -124,52 +144,47 @@
     .tab-page.active { display: block; }
     .tab-page::-webkit-scrollbar { display: none; }
 
-    /* 专为流水页设置加大底部安全距离，彻底根除悬浮记账按钮遮挡 */
     #tabTransactions {
         padding-bottom: calc(110px + var(--safe-bottom)) !important;
     }
 
-    /* ==========================================================
-       分场景行业顶级原生输入控件体系（彻底消灭灰色补丁膏药）
-       ========================================================== */
-    
-    /* 场景 A：Cell 行无界右对齐录入（房号、房东、租客、日期） */
+    /* 场景 A：Cell 行无界右对齐录入 */
     .cell-input {
         border: none;
         border-bottom: 1.5px solid transparent;
         background: transparent !important;
-        font-family: inherit;
-        font-size: 14px;
+        font-family: var(--font-text);
+        font-size: var(--text-body);
         font-weight: 600;
-        color: #111827;
+        color: var(--color-heading);
         text-align: right;
         outline: none;
         padding: 4px 0;
         border-radius: 0;
-        transition: border-color 0.2s, box-shadow 0.2s;
+        transition: border-color 0.2s;
     }
     .cell-input:focus {
         border-bottom-color: var(--theme-primary);
     }
     .cell-input::placeholder {
-        color: #c4c7cc;
+        color: var(--color-placeholder);
         font-weight: 400;
     }
 
-    /* 场景 B：微下沉参数计算微胶囊（月数、单价、押金等调节项） */
+    /* 场景 B：微下沉参数计算微胶囊 */
     .capsule-input {
         border: 0.5px solid #d1d5db;
         background: #f8fafc;
         font-family: var(--font-num);
-        font-size: 13px;
+        font-size: var(--text-callout);
         font-weight: 700;
-        color: #1f2937;
+        color: var(--color-heading);
         text-align: center;
         outline: none;
         padding: 3px 6px;
         border-radius: 8px;
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+        transition: all 0.2s ease;
     }
     .capsule-input:focus {
         background: #ffffff;
@@ -177,21 +192,21 @@
         box-shadow: 0 0 0 2.5px rgba(7, 193, 96, 0.18);
     }
 
-    /* 场景 C：金融级独立大数字抄表盒（电表起止底数） */
+    /* 场景 C：金融级独立大数字抄表盒 */
     .meter-input {
         width: 100%;
         border: 1px solid #e2e8f0;
         background: #ffffff;
         font-family: var(--font-num);
-        font-size: 17px;
+        font-size: var(--text-title-l);
         font-weight: 800;
-        color: #0f172a;
+        color: var(--color-heading);
         text-align: center;
         outline: none;
         padding: 6px 0;
         border-radius: 10px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: all 0.2s ease;
     }
     .meter-input:focus {
         border-color: var(--theme-primary);
@@ -313,28 +328,47 @@
 
     .hero-main-amount {
         font-family: var(--font-num);
-        font-size: 38px;
+        font-size: var(--text-hero);
         font-weight: 800;
-        letter-spacing: -1px;
+        letter-spacing: -0.8px;
         display: flex;
         justify-content: center;
         align-items: baseline;
-        gap: 3px;
-        margin-bottom: 20px;
+        gap: 2px;
+        margin-bottom: 18px;
     }
-    .hero-curr-symbol { font-size: 22px; font-weight: 700; }
-    .hero-cents { font-size: 24px; font-weight: 700; }
+    .hero-curr-symbol {
+        font-family: var(--font-text);
+        font-size: 20px;
+        font-weight: 700;
+        margin-right: 2px;
+    }
+    .hero-cents {
+        font-family: var(--font-num);
+        font-size: 24px;
+        font-weight: 700;
+    }
 
     .hero-kpi-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        padding-top: 16px;
+        padding-top: 14px;
         border-top: 0.5px solid var(--border-color);
     }
     .hero-kpi-col { text-align: center; }
     .hero-kpi-col:first-child { border-right: 0.5px solid var(--border-color); }
-    .hero-kpi-label { font-size: 11px; color: var(--text-sub); margin-bottom: 4px; }
-    .hero-kpi-val { font-family: var(--font-num); font-size: 16px; font-weight: 700; color: #111; }
+    .hero-kpi-label {
+        font-size: var(--text-caption);
+        color: var(--color-sub);
+        margin-bottom: 2px;
+        font-weight: 400;
+    }
+    .hero-kpi-val {
+        font-family: var(--font-num);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--color-heading);
+    }
 
     /* 租房信息列表 */
     .cell-row {
