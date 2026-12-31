@@ -30,14 +30,18 @@
         justify-content: center;
         align-items: center;
         min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 0;
         -webkit-font-smoothing: antialiased;
     }
 
-    /* 手机视窗画布（桌面端居中高质感模拟器，移动端 100% 贴合全屏） */
+    /* 手机视窗画布（现代动态 dvh 视口规范：彻底消除浏览器工具栏顶出 Bug） */
     .app-viewport {
         width: 100%;
         max-width: 440px;
         height: 100vh;
+        height: 100dvh;
         max-height: 932px;
         background: var(--bg-page);
         display: flex;
@@ -52,11 +56,24 @@
             border-radius: 44px;
             border: 8px solid #1e293b;
             height: 92vh;
+            height: 92dvh;
         }
     }
+
     @media (max-width: 480px) {
-        body { background: var(--bg-page); }
-        .app-viewport { max-height: 100vh; height: 100vh; border-radius: 0; border: none; box-shadow: none; }
+        body {
+            background: var(--bg-page);
+            align-items: stretch !important;
+            display: block;
+        }
+        .app-viewport {
+            max-height: none !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
     }
 
     /* 原生顶部标题栏 */
