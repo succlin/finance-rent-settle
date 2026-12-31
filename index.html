@@ -107,6 +107,11 @@
     .tab-page.active { display: block; }
     .tab-page::-webkit-scrollbar { display: none; }
 
+    /* 专为流水页设置加大底部安全距离，彻底根除悬浮记账按钮遮挡 */
+    #tabTransactions {
+        padding-bottom: calc(110px + var(--safe-bottom)) !important;
+    }
+
     /* 无感高级微底框（Ghost Input）：彻底抛弃生硬虚线，非激活时如印刷排版，激活时微光质感 */
     .print-input {
         border: 1px solid transparent;
@@ -691,8 +696,11 @@
              ========================================== -->
         <section class="tab-page" id="tabManage">
             <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">💾 凭据固化与导出</div>
+                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">💾 凭据固化与快捷交涉</div>
                 <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="sheet-btn" style="background: var(--theme-success-bg); color: var(--theme-primary);" onclick="copySummaryText()">
+                        <span>📋</span> 一键复制微信对账文字摘要 (发房东/租客)
+                    </button>
                     <button class="sheet-btn" onclick="exportSelfAsHtml()">
                         <span>📄</span> 生成不可篡改只读电子确认单 (HTML)
                     </button>
@@ -998,7 +1006,14 @@
                 groups[monthKey].push({ ...p, originalIdx: idx });
             });
 
-            const sortedMonths = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+            // 真实年份+月份数值降序排序算法（彻底解决 12 月排在 2 月后面的 Bug）
+            const sortedMonths = Object.keys(groups).sort((a, b) => {
+                const parseKey = k => {
+                    const m = k.match(/(\d{4})年(\d{1,2})月/);
+                    return m ? parseInt(m[1]) * 100 + parseInt(m[2]) : 0;
+                };
+                return parseKey(b) - parseKey(a);
+            });
 
             sortedMonths.forEach(mKey => {
                 const list = groups[mKey];
@@ -1066,7 +1081,6 @@
     function toggleAllMonths() {
         const keys = Object.keys(monthCollapseState);
         if (keys.length === 0) return;
-        // 如果有任何一个没折叠，就全部折叠；反之全部展开
         const hasExpanded = keys.some(k => !monthCollapseState[k]);
         keys.forEach(k => {
             monthCollapseState[k] = hasExpanded;
@@ -1084,16 +1098,73 @@
             const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
             const landlord = state.landlordName ? `转账-转给${state.landlordName}` : "转账支出";
             
+            // 确保 payments 数组存在
+            if (!Array.isArray(state.payments)) state.payments = [];
+
+            // 头部插入新记录
             state.payments.unshift({
                 date: baseDate,
                 time: timeStr,
                 amount: defaultAmt,
                 note: landlord
             });
+
+            // 强制展开当前月份
+            const dateParts = baseDate.split("-");
+            if (dateParts.length >= 2) {
+                const monthKey = `${dateParts[0]}年${parseInt(dateParts[1])}月`;
+                monthCollapseState[monthKey] = false;
+            }
+
             renderWxFlowList();
             recalc();
+
+            // 滚动到最顶部
+            const pageEl = document.getElementById("tabTransactions");
+            if (pageEl) pageEl.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
-            console.error("记一笔失败:", err);
+            console.error("记一笔执行异常:", err);
+            alert("记一笔执行异常，详情请看控制台。");
+        }
+    }
+
+    // 快捷复制对账文字摘要函数
+    function copySummaryText() {
+        try {
+            const rentSub = (state.rentMonths || 0) * (state.rentPrice || 0);
+            const elecUsed = Math.max(0, (state.elecEnd || 0) - (state.elecStart || 0));
+            const elecSub = elecUsed * (state.elecRate || 0);
+            const waterUsed = Math.max(0, (state.waterEnd || 0) - (state.waterStart || 0));
+            const waterSub = waterUsed * (state.waterRate || 0);
+            const totalDue = rentSub + elecSub + waterSub;
+            const totalPaid = (state.payments || []).reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
+            const diff = totalDue - totalPaid;
+
+            let resultTxt = "双方账目已结清（无需补退）";
+            if (diff > 0.001) resultTxt = `租客应补交 ¥${fmt(diff)}`;
+            else if (diff < -0.001) resultTxt = `房东应退还 ¥${fmt(Math.abs(diff))}`;
+
+            const summary = `【房屋租赁退租结算确认摘要】
+物业房号：${state.roomNo || '--'}
+承租方：${state.tenantName || '--'}
+出租方：${state.landlordName || '--'}
+租住周期：${state.startDate || '--'} 至 ${state.endDate || '--'}
+-----------------------------
+1. 房租结算：在租${state.rentMonths || 0}个月 × ${state.rentPrice || 0}元/月 = ¥${fmt(rentSub)}
+2. 电费结算：用电${Number(elecUsed).toLocaleString()}度 (${state.elecStart}→${state.elecEnd}) = ¥${fmt(elecSub)}
+3. 水费结算：用水${Number(waterUsed).toLocaleString()}吨 = ¥${fmt(waterSub)}
+4. 微信累计已付流水：共${(state.payments || []).length}笔 = ¥${fmt(totalPaid)}
+-----------------------------
+★ 最终退租结算结果：${resultTxt}
+（双方已核对完毕，详细凭据确保证明已归档保存）`;
+
+            navigator.clipboard.writeText(summary).then(() => {
+                alert("🎉 对账文字摘要已复制到剪贴板！可以直接粘贴发送给房东或租客。");
+            }).catch(() => {
+                prompt("请手动复制以下结算摘要：", summary);
+            });
+        } catch (err) {
+            console.error("复制失败:", err);
         }
     }
 
