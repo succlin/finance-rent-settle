@@ -1687,24 +1687,308 @@
     }
 
     function exportSelfAsHtml() {
-        alert("正在生成不可篡改的只读电子确认单...");
-        const clone = document.documentElement.cloneNode(true);
-        // 移除悬浮弹窗与交互辅助按钮
-        clone.querySelectorAll(".native-mask, .dialog-mask, .btn-header-action, .tab2-fab-bar, .photo-link, input[type=file]").forEach(el => el.remove());
-        // 将所有 input 转换为纯文本展示
-        clone.querySelectorAll("input").forEach(inp => {
-            const span = document.createElement("span");
-            span.innerText = inp.value;
-            span.style.fontWeight = inp.style.fontWeight || "600";
-            span.style.fontFamily = inp.style.fontFamily || "inherit";
-            inp.parentNode.replaceChild(span, inp);
-        });
+        try {
+            // 1. 核心财务精准测算
+            const rentSub = (state.rentMonths || 0) * (state.rentPrice || 0);
+            const elecUsed = Math.max(0, (state.elecEnd || 0) - (state.elecStart || 0));
+            const elecSub = elecUsed * (state.elecRate || 0);
+            const waterUsed = Math.max(0, (state.waterEnd || 0) - (state.waterStart || 0));
+            const waterSub = waterUsed * (state.waterRate || 0);
+            const totalDue = rentSub + elecSub + waterSub;
+            const totalPaid = (state.payments || []).reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
+            const diff = totalDue - totalPaid;
 
-        const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
-        const a = document.createElement("a");
-        a.download = `房屋租赁结算确认单_${state.roomNo || "房号"}_${getTodayStr()}_已确认交付版.html`;
-        a.href = URL.createObjectURL(blob);
-        a.click();
+            let resultTitle = "双方账目已结清（无需补退）";
+            let resultPillClass = "pill-neutral";
+            let resultColor = "#111827";
+            let resultAmtText = "¥ 0.00";
+
+            if (diff > 0.001) {
+                resultTitle = "最终退租结算：租客应补交";
+                resultPillClass = "pill-danger";
+                resultColor = "var(--theme-danger)";
+                resultAmtText = "¥ " + fmt(diff);
+            } else if (diff < -0.001) {
+                resultTitle = "最终退租结算：房东应退还";
+                resultPillClass = "pill-success";
+                resultColor = "var(--theme-primary)";
+                resultAmtText = "¥ " + fmt(Math.abs(diff));
+            }
+
+            // 2. 组装微信流水只读列表
+            const groups = {};
+            (state.payments || []).forEach(p => {
+                const dateParts = (p?.date || "").split("-");
+                const monthKey = dateParts.length >= 2 ? `${dateParts[0]}年${parseInt(dateParts[1])}月` : "未分类";
+                if (!groups[monthKey]) groups[monthKey] = [];
+                groups[monthKey].push(p);
+            });
+
+            const sortedMonths = Object.keys(groups).sort((a, b) => {
+                const parseKey = k => {
+                    const m = k.match(/(\d{4})年(\d{1,2})月/);
+                    return m ? parseInt(m[1]) * 100 + parseInt(m[2]) : 0;
+                };
+                return parseKey(b) - parseKey(a);
+            });
+
+            let flowHtml = "";
+            sortedMonths.forEach(mKey => {
+                const list = groups[mKey];
+                const monthSum = list.reduce((sum, curr) => sum + (parseFloat(curr.amount) || 0), 0);
+                flowHtml += `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px 6px 4px;font-size:12px;font-weight:700;color:#64748b;">
+                        <span>${mKey} (${list.length}笔)</span>
+                        <span style="font-family:var(--font-num);">当月小计 ¥ ${fmt(monthSum)}</span>
+                    </div>
+                `;
+                list.forEach(item => {
+                    const dStr = (item.date || "").replace(/-/g, "/");
+                    const tStr = item.time ? ` ${item.time}` : "";
+                    const fullTime = (dStr + tStr) || "--";
+                    flowHtml += `
+                        <div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,0.02);">
+                            <div style="display:flex;align-items:center;flex:1;min-width:0;">
+                                <div style="width:36px;height:36px;border-radius:50%;background:#07c160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;flex-shrink:0;margin-right:10px;">¥</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div style="font-size:14px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.note || '转账支出'}</div>
+                                    <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${fullTime}</div>
+                                </div>
+                            </div>
+                            <div style="font-family:var(--font-num);font-size:16px;font-weight:800;color:#111827;flex-shrink:0;margin-left:10px;">- ${fmt(item.amount)}</div>
+                        </div>
+                    `;
+                });
+            });
+
+            if (!flowHtml) {
+                flowHtml = `<div style="text-align:center;padding:30px;color:#94a3b8;font-size:13px;">无任何付款流水记录</div>`;
+            }
+
+            // 3. 抄表照片存证原件
+            const startSrc = state.imgStartData || document.getElementById("imgStart")?.getAttribute("src") || "入住电表读数.jpg";
+            const endSrc = state.imgEndData || document.getElementById("imgEnd")?.getAttribute("src") || "结算电表读数.jpg";
+
+            // 4. 组装整份纯静态、免篡改的不可修改 HTML
+            const docHtml = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>退租结算确认单_${state.roomNo || '单元'}_${state.tenantName || '租客'}</title>
+<style>
+    :root {
+        --theme-primary: #07c160;
+        --theme-danger: #fa5151;
+        --theme-danger-bg: #fff1f0;
+        --theme-success-bg: #eaf8f0;
+        --bg-page: #f5f6f8;
+        --border-color: rgba(0, 0, 0, 0.06);
+        --font-num: "SF Pro Rounded", "DIN Alternate", -apple-system, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+        background: #0f172a;
+        color: #111827;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    .readonly-sheet {
+        width: 100%;
+        max-width: 440px;
+        background: var(--bg-page);
+        border-radius: 24px;
+        overflow: hidden;
+        padding: 16px 16px 30px 16px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    @media (max-width: 480px) {
+        body { background: var(--bg-page); padding: 0; }
+        .readonly-sheet { border-radius: 0; box-shadow: none; }
+    }
+    .native-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 16px 18px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .card-caption { font-size: 12px; font-weight: 600; color: #8e8e93; margin-bottom: 10px; }
+    .cell-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 0.5px solid var(--border-color);
+        font-size: 13px;
+    }
+    .cell-row:last-child { border-bottom: none; }
+    .pill { display: inline-flex; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+    .pill-danger { background: var(--theme-danger-bg); color: var(--theme-danger); }
+    .pill-success { background: var(--theme-success-bg); color: var(--theme-primary); }
+    .pill-neutral { background: #f0f2f5; color: #555; }
+    .photo-thumb { width: 100%; aspect-ratio: 1/1; border-radius: 10px; overflow: hidden; background: #e2e8f0; cursor: pointer; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media print {
+        body { background: #fff; padding: 0; }
+        .readonly-sheet { box-shadow: none; border-radius: 0; }
+    }
+</style>
+</head>
+<body>
+<div class="readonly-sheet">
+    <div style="text-align:center;padding:10px 0 16px 0;">
+        <h2 style="font-size:18px;font-weight:800;color:#111;">房屋租赁退租结算确认单</h2>
+        <div style="font-size:11px;color:#8e8e93;margin-top:2px;">凭证生成日期：${getTodayStr()} · 电子归档版</div>
+    </div>
+
+    <!-- 资产结算大卡片 -->
+    <div class="native-card" style="text-align:center;padding:24px 16px 18px 16px;">
+        <div class="pill ${resultPillClass}">${resultTitle}</div>
+        <div style="font-family:var(--font-num);font-size:36px;font-weight:800;color:${resultColor};margin-bottom:18px;letter-spacing:-0.8px;">
+            ${resultAmtText}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;padding-top:14px;border-top:0.5px solid var(--border-color);">
+            <div style="border-right:0.5px solid var(--border-color);">
+                <div style="font-size:11px;color:#8e8e93;margin-bottom:2px;">应交总费用</div>
+                <div style="font-family:var(--font-num);font-size:16px;font-weight:700;">¥ ${fmt(totalDue)}</div>
+            </div>
+            <div>
+                <div style="font-size:11px;color:#8e8e93;margin-bottom:2px;">已付总金额</div>
+                <div style="font-family:var(--font-num);font-size:16px;font-weight:700;color:var(--theme-primary);">¥ ${fmt(totalPaid)}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 收支核算明细 -->
+    <div class="native-card">
+        <div class="card-caption">费用核算收支明细</div>
+        <div class="cell-row">
+            <div>
+                <div style="font-size:14px;color:#111;">房屋租金</div>
+                <div style="font-size:11px;color:#8e8e93;">在租 ${state.rentMonths || 0} 个月 × ${state.rentPrice || 0} 元/月</div>
+            </div>
+            <div style="font-family:var(--font-num);font-size:15px;font-weight:700;">¥ ${fmt(rentSub)}</div>
+        </div>
+        <div class="cell-row">
+            <div>
+                <div style="font-size:14px;color:#111;">用电费用</div>
+                <div style="font-size:11px;color:#8e8e93;">用电 ${Number(elecUsed).toLocaleString()} 度 (单价 ${state.elecRate || 0} 元)</div>
+            </div>
+            <div style="font-family:var(--font-num);font-size:15px;font-weight:700;">¥ ${fmt(elecSub)}</div>
+        </div>
+        <div class="cell-row">
+            <div>
+                <div style="font-size:14px;color:#111;">用水费用</div>
+                <div style="font-size:11px;color:#8e8e93;">用水 ${Number(waterUsed).toLocaleString()} 吨 (单价 ${state.waterRate || 0} 元)</div>
+            </div>
+            <div style="font-family:var(--font-num);font-size:15px;font-weight:700;">¥ ${fmt(waterSub)}</div>
+        </div>
+        <div class="cell-row" style="background:rgba(7,193,96,0.04);margin:6px -8px;padding:8px;border-radius:8px;">
+            <div>
+                <div style="font-size:14px;color:var(--theme-primary);font-weight:500;">押金冲抵扣减</div>
+                <div style="font-size:11px;color:#8e8e93;">实交租房保证金</div>
+            </div>
+            <div style="font-family:var(--font-num);font-size:15px;font-weight:700;color:var(--theme-primary);">- ¥ ${fmt(state.depositAmount || 0)}</div>
+        </div>
+        <div class="cell-row" style="background:rgba(7,193,96,0.04);margin:6px -8px;padding:8px;border-radius:8px;">
+            <div>
+                <div style="font-size:14px;color:var(--theme-primary);font-weight:500;">微信转账已付</div>
+                <div style="font-size:11px;color:#8e8e93;">已核对 ${(state.payments || []).length} 笔转账记录</div>
+            </div>
+            <div style="font-family:var(--font-num);font-size:15px;font-weight:700;color:var(--theme-primary);">- ¥ ${fmt(totalPaid)}</div>
+        </div>
+    </div>
+
+    <!-- 租房基本信息 -->
+    <div class="native-card">
+        <div class="card-caption">租房基本信息</div>
+        <div class="cell-row">
+            <span style="color:#8e8e93;">租住房源 (房号)</span>
+            <span style="font-family:var(--font-num);font-size:15px;font-weight:700;">${state.roomNo || '--'}</span>
+        </div>
+        <div class="cell-row">
+            <span style="color:#8e8e93;">房东 (出租方)</span>
+            <span style="font-weight:600;">${state.landlordName || '--'}</span>
+        </div>
+        <div class="cell-row">
+            <span style="color:#8e8e93;">租客 (承租方)</span>
+            <span style="font-weight:600;">${state.tenantName || '--'}</span>
+        </div>
+        <div class="cell-row">
+            <span style="color:#8e8e93;">入住日期</span>
+            <span style="font-weight:600;">${state.startDate || '--'}</span>
+        </div>
+        <div class="cell-row">
+            <span style="color:#8e8e93;">退租日期</span>
+            <span style="font-weight:600;">${state.endDate || '--'}</span>
+        </div>
+    </div>
+
+    <!-- 抄表存证相册 -->
+    <div class="native-card">
+        <div class="card-caption">📷 电表抄表照片存证原件</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:#f8fafc;padding:8px;border-radius:12px;text-align:center;">
+                <div style="font-size:11px;color:#64748b;font-weight:600;margin-bottom:4px;">入住表底数：${state.elecStart || 0}</div>
+                <div class="photo-thumb" onclick="window.open('${startSrc}')">
+                    <img src="${startSrc}" alt="入住电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23eee%22/><text x=%2250%%22 y=%2250%%22 fill=%22%23aaa%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>入住存证照片</text></svg>'">
+                </div>
+            </div>
+            <div style="background:#f8fafc;padding:8px;border-radius:12px;text-align:center;">
+                <div style="font-size:11px;color:#64748b;font-weight:600;margin-bottom:4px;">退租表底数：${state.elecEnd || 0}</div>
+                <div class="photo-thumb" onclick="window.open('${endSrc}')">
+                    <img src="${endSrc}" alt="退租电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23eee%22/><text x=%2250%%22 y=%2250%%22 fill=%22%23aaa%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>退租存证照片</text></svg>'">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 微信付款记录流式清单 -->
+    <div style="margin:16px 4px 8px 4px;font-size:14px;font-weight:700;color:#111;">
+        微信付款记录凭证清单 (${(state.payments || []).length}笔)
+    </div>
+    <div style="margin-bottom:20px;">
+        ${flowHtml}
+    </div>
+
+    <!-- 双方正式法律签署确认区域 -->
+    <div class="native-card" style="background:#fafbfc;border:1px dashed #cbd5e1;padding:16px;margin-top:20px;">
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:14px;">双方确认盖章或签字（经签字确认后即具备法律效力）：</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#334155;margin-bottom:12px;">
+            <span>租客签字确认：____________</span>
+            <span>日期：____/____/____</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#334155;">
+            <span>房东签字确认：____________</span>
+            <span>日期：____/____/____</span>
+        </div>
+    </div>
+
+    <div style="font-size:11px;text-align:center;color:#94a3b8;margin-top:20px;">
+        - 本确认单数据由房东与租客双方共同核对生成并永久归档 -
+    </div>
+</div>
+</body>
+</html>`;
+
+            const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+            const a = document.createElement("a");
+            const dateStr = (state.endDate || getTodayStr()).replace(/-/g, "");
+            a.download = `房屋租赁结算确认单_${state.roomNo || "房号"}_${state.tenantName || "租客"}_${dateStr}_已核对交付版.html`;
+            a.href = URL.createObjectURL(blob);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+            alert("🎉 已成功生成并导出只读电子确认单！\n可以直接用微信发送给房东或租客永久查阅。");
+        } catch (err) {
+            console.error("生成只读确认单失败:", err);
+            alert("导出失败，原因：" + (err?.message || err));
+        }
     }
 
     window.onload = init;
