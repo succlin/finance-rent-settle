@@ -125,6 +125,19 @@
         box-shadow: 0 0 0 1.5px var(--theme-primary);
     }
 
+    /* 彻底抹除 iOS/Android 原生 date 控件的丑陋灰色箭头与缩进 */
+    input[type="date"]::-webkit-inner-spin-button,
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        opacity: 0;
+        -webkit-appearance: none;
+        display: none;
+    }
+    input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+    }
+
     /* 原生卡片容器 */
     .native-card {
         background: var(--bg-card);
@@ -512,27 +525,12 @@
                 </div>
             </div>
 
-            <!-- 页面底部管理功能卡片（消灭悬浮齿轮） -->
-            <div class="native-card" style="padding: 12px 16px;">
-                <div style="font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px;">⚙️ 账单管理与凭证导出</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="exportSelfAsHtml()">
-                        <span>💾</span> 导出电子确认单
-                    </button>
-                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="window.print()">
-                        <span>🖨️</span> 打印或导出 PDF
-                    </button>
-                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="exportDataAsJson()">
-                        <span>📤</span> 备份账目 (JSON)
-                    </button>
-                    <button class="sheet-btn" style="padding: 10px; font-size: 12px; border-radius: 10px;" onclick="triggerJsonImport()">
-                        <span>📥</span> 恢复数据 (JSON)
-                    </button>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--border-color);">
-                    <button class="print-input" style="font-size: 11px; color: var(--theme-danger); cursor: pointer;" onclick="clearAllPayments()">清空所有流水</button>
-                    <button class="print-input" style="font-size: 11px; color: #94a3b8; cursor: pointer;" onclick="resetToDefaults()">恢复初始账单</button>
-                </div>
+            <!-- 原生极简菜单触发栏（取代违和的粗暴按钮堆叠） -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; margin-top: 10px;">
+                <span style="font-size: 12px; color: #94a3b8;">对账单已就绪</span>
+                <button class="sheet-btn" style="padding: 6px 14px; font-size: 12px; border-radius: 20px; background: #e2e8f0; color: #334155;" onclick="openActionSheet()">
+                    ⚙️ 账单管理 / 导出
+                </button>
             </div>
         </section>
 
@@ -562,79 +560,87 @@
         </section>
 
         <!-- ==========================================
-             TAB 3: 费用与抄表 (Calculation & Evidence 一体化)
+             TAB 3: 费用与抄表 (Calculation & Evidence 一体化重构)
              ========================================== -->
         <section class="tab-page" id="tabCalculation">
             <div class="native-card">
                 <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">费用核算与抄表存证</div>
 
-                <!-- 房租 -->
+                <!-- 1. 房租 -->
                 <div class="ticket-block">
                     <div class="ticket-header">
                         <span class="ticket-title">房屋租金</span>
                         <span class="ticket-subtotal" id="subtotalRent">¥ 0.00</span>
                     </div>
                     <div class="ticket-calc-row">
-                        在租时长 <input type="number" id="rentMonths" class="print-input" style="width: 44px; text-align: center; background: #e2e8f0; font-family: var(--font-num);"> 个月 
-                        × <input type="number" id="rentPrice" class="print-input" style="width: 60px; font-family: var(--font-num);"> 元/月
+                        在租时长 
+                        <input type="number" id="rentMonths" class="print-input" style="width: 50px; text-align: center; background: #e2e8f0; border-radius: 6px; font-family: var(--font-num);"> 个月 
+                        × 
+                        <input type="number" id="rentPrice" class="print-input" style="width: 65px; border-bottom: 1px dashed #cbd5e1; font-family: var(--font-num);"> 元/月
                     </div>
-                    <div id="daysRemainingTip" style="font-size: 10px; color: #94a3b8; margin-top: 3px;"></div>
+                    <div id="daysRemainingTip" style="font-size: 11px; color: #94a3b8; margin-top: 4px;"></div>
                 </div>
 
-                <!-- 电费（图文一体化存证） -->
+                <!-- 2. 电费（彻底解耦底数输入与照片展示，消灭覆盖） -->
                 <div class="ticket-block">
                     <div class="ticket-header">
-                        <span class="ticket-title">电费结算 (<input type="number" step="0.1" id="elecRate" class="print-input" style="width: 44px; font-family: var(--font-num);"> 元/度)</span>
+                        <span class="ticket-title">电费结算</span>
                         <span class="ticket-subtotal" id="subtotalElec">¥ 0.00</span>
                     </div>
-                    <div class="ticket-calc-row">
-                        读数：<input type="number" id="elecStart" class="print-input" style="width: 58px; font-family: var(--font-num);"> → 
-                        <input type="number" id="elecEnd" class="print-input" style="width: 64px; font-family: var(--font-num);"> 
-                        (实际用电 <span id="elecUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 度)
+                    <div class="ticket-calc-row" style="margin-bottom: 6px;">
+                        电费单价：
+                        <input type="number" step="0.1" id="elecRate" class="print-input" style="width: 50px; border-bottom: 1px dashed #cbd5e1; font-family: var(--font-num);"> 元/度 
+                        （用电量 <b id="elecUsage" style="color: #111; font-family: var(--font-num);">0</b> 度）
                     </div>
 
-                    <!-- 电表照片存证原件直观展示 -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 0.5px dashed var(--border-color);">
-                        <div class="photo-card" style="padding: 6px; margin: 0;">
-                            <div class="photo-frame" onclick="zoomImage('imgStart')">
+                    <!-- 规范底数输入区与对应照片卡 -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                        <!-- 入住电表 -->
+                        <div class="photo-card" style="padding: 8px; margin: 0; background: #ffffff;">
+                            <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 4px;">入住表底数</div>
+                            <input type="number" id="elecStart" class="print-input" style="width: 100%; text-align: center; font-size: 15px; font-weight: 700; background: #f1f5f9; border-radius: 6px; padding: 4px 0; font-family: var(--font-num);">
+                            <div class="photo-frame" style="margin-top: 6px;" onclick="zoomImage('imgStart')">
                                 <img id="imgStart" src="入住电表读数.jpg" alt="入住电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传</text></svg>'">
-                                <div class="photo-badge">🔍 入住底数 <span id="labelElecStart">0</span></div>
                             </div>
                             <input type="file" id="fileStart" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgStart')">
-                            <span class="photo-link" style="font-size: 10px;" onclick="document.getElementById('fileStart').click()">更换照片</span>
+                            <span class="photo-link" style="font-size: 11px; margin-top: 6px;" onclick="document.getElementById('fileStart').click()">📷 更换原件</span>
                         </div>
-                        <div class="photo-card" style="padding: 6px; margin: 0;">
-                            <div class="photo-frame" onclick="zoomImage('imgEnd')">
+
+                        <!-- 退租电表 -->
+                        <div class="photo-card" style="padding: 8px; margin: 0; background: #ffffff;">
+                            <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 4px;">退租表底数</div>
+                            <input type="number" id="elecEnd" class="print-input" style="width: 100%; text-align: center; font-size: 15px; font-weight: 700; background: #f1f5f9; border-radius: 6px; padding: 4px 0; font-family: var(--font-num);">
+                            <div class="photo-frame" style="margin-top: 6px;" onclick="zoomImage('imgEnd')">
                                 <img id="imgEnd" src="结算电表读数.jpg" alt="退租电表" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect width=%22100%%22 height=%22100%%22 fill=%22%23e2e8f0%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-size=%2212%22 text-anchor=%22middle%22 dy=%22.3em%22>点击上传</text></svg>'">
-                                <div class="photo-badge">🔍 退租底数 <span id="labelElecEnd">0</span></div>
                             </div>
                             <input type="file" id="fileEnd" accept="image/*" style="display: none;" onchange="handleImgUpload(event, 'imgEnd')">
-                            <span class="photo-link" style="font-size: 10px;" onclick="document.getElementById('fileEnd').click()">更换照片</span>
+                            <span class="photo-link" style="font-size: 11px; margin-top: 6px;" onclick="document.getElementById('fileEnd').click()">📷 更换原件</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 水费 -->
+                <!-- 3. 水费 -->
                 <div class="ticket-block">
                     <div class="ticket-header">
-                        <span class="ticket-title">水费结算 (<input type="number" step="0.5" id="waterRate" class="print-input" style="width: 44px; font-family: var(--font-num);"> 元/吨)</span>
+                        <span class="ticket-title">水费结算</span>
                         <span class="ticket-subtotal" id="subtotalWater">¥ 0.00</span>
                     </div>
                     <div class="ticket-calc-row">
-                        读数：<input type="number" id="waterStart" class="print-input" style="width: 50px; font-family: var(--font-num);"> → 
-                        <input type="number" id="waterEnd" class="print-input" style="width: 50px; font-family: var(--font-num);"> 
-                        (实际用水 <span id="waterUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 吨)
+                        单价：<input type="number" step="0.5" id="waterRate" class="print-input" style="width: 44px; border-bottom: 1px dashed #cbd5e1; font-family: var(--font-num);"> 元/吨 ｜ 
+                        读数：<input type="number" id="waterStart" class="print-input" style="width: 48px; border-bottom: 1px dashed #cbd5e1; font-family: var(--font-num);"> → 
+                        <input type="number" id="waterEnd" class="print-input" style="width: 48px; border-bottom: 1px dashed #cbd5e1; font-family: var(--font-num);"> 
+                        (用水 <span id="waterUsage" style="font-weight: 700; font-family: var(--font-num);">0</span> 吨)
                     </div>
                 </div>
 
-                <!-- 押金 -->
+                <!-- 4. 押金 -->
                 <div class="ticket-block">
                     <div class="ticket-header">
                         <span class="ticket-title">租房押金抵扣</span>
                         <span class="ticket-subtotal" style="color: var(--theme-primary); font-size: 12px;">从总费用中扣减</span>
                     </div>
                     <div class="ticket-calc-row">
-                        实交押金：¥ <input type="number" id="depositAmount" class="print-input" style="width: 70px; font-family: var(--font-num);">
+                        实交押金：¥ <input type="number" id="depositAmount" class="print-input" style="width: 80px; border-bottom: 1px dashed #cbd5e1; font-family: var(--font-num);">
                     </div>
                 </div>
             </div>
@@ -1018,9 +1024,6 @@
         fields.forEach(f => {
             document.getElementById(f)?.addEventListener("input", (e) => {
                 state[f] = e.target.type === "number" ? parseFloat(e.target.value) || 0 : e.target.value;
-                if (f === "roomNo") document.getElementById("headerRoomBadge").innerText = state[f] ? `房号：${state[f]}` : "未填写房号";
-                if (f === "elecStart") document.getElementById("labelElecStart").innerText = state[f];
-                if (f === "elecEnd") document.getElementById("labelElecEnd").innerText = state[f];
                 recalc();
             });
         });
