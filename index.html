@@ -292,6 +292,35 @@
         position: relative;
     }
 
+    /* 卡片顶部分组小标题（极简浅灰高级感，不再喧宾夺主） */
+    .card-group-caption {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-sub);
+        letter-spacing: 0.2px;
+        margin-bottom: 10px;
+    }
+
+    /* 收支明细项目标题（自然舒适深灰正文） */
+    .receipt-item-title {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--color-heading);
+    }
+    .receipt-item-desc {
+        font-size: 11px;
+        color: var(--color-sub);
+        margin-top: 1px;
+    }
+
+    /* 收支明细项目金额（金融加粗，形成视觉焦点） */
+    .receipt-item-amount {
+        font-family: var(--font-num);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--color-heading);
+    }
+
     /* =======================================
        TAB 1：结算单 (Overview)
        ======================================= */
@@ -664,55 +693,55 @@
 
             <!-- 结算收支核算依据清单（补齐关键说服力依据） -->
             <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 8px;">费用核算收支明细</div>
+                <div class="card-group-caption">费用核算收支明细</div>
                 
                 <div class="cell-row">
                     <div>
-                        <div style="font-size: 13px; font-weight: 600; color: #1e293b;">房屋租金</div>
-                        <div style="font-size: 11px; color: #8e8e93;" id="overviewRentDesc">住满 0 个月 × 0 元/月</div>
+                        <div class="receipt-item-title">房屋租金</div>
+                        <div class="receipt-item-desc" id="overviewRentDesc">住满 0 个月 × 0 元/月</div>
                     </div>
-                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700;" id="overviewRentVal">¥ 0.00</div>
+                    <div class="receipt-item-amount" id="overviewRentVal">¥ 0.00</div>
                 </div>
 
                 <div class="cell-row">
                     <div>
-                        <div style="font-size: 13px; font-weight: 600; color: #1e293b;">用电费用</div>
-                        <div style="font-size: 11px; color: #8e8e93;" id="overviewElecDesc">用电 0 度 (单价 1.5 元)</div>
+                        <div class="receipt-item-title">用电费用</div>
+                        <div class="receipt-item-desc" id="overviewElecDesc">用电 0 度 (单价 1.5 元)</div>
                     </div>
-                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700;" id="overviewElecVal">¥ 0.00</div>
+                    <div class="receipt-item-amount" id="overviewElecVal">¥ 0.00</div>
                 </div>
 
                 <div class="cell-row">
                     <div>
-                        <div style="font-size: 13px; font-weight: 600; color: #1e293b;">用水费用</div>
-                        <div style="font-size: 11px; color: #8e8e93;" id="overviewWaterDesc">用水 0 吨</div>
+                        <div class="receipt-item-title">用水费用</div>
+                        <div class="receipt-item-desc" id="overviewWaterDesc">用水 0 吨</div>
                     </div>
-                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700;" id="overviewWaterVal">¥ 0.00</div>
+                    <div class="receipt-item-amount" id="overviewWaterVal">¥ 0.00</div>
                 </div>
 
-                <div class="cell-row" style="background: rgba(7, 193, 96, 0.04); margin: 4px -6px; padding: 8px 6px; border-radius: 8px;">
+                <div class="cell-row" style="background: rgba(7, 193, 96, 0.04); margin: 6px -8px; padding: 10px 8px; border-radius: 10px;">
                     <div>
-                        <div style="font-size: 13px; font-weight: 600; color: var(--theme-primary);">押金冲抵扣减</div>
-                        <div style="font-size: 11px; color: #8e8e93;">实交租房保证金</div>
+                        <div class="receipt-item-title" style="color: var(--theme-primary); font-weight: 500;">押金冲抵扣减</div>
+                        <div class="receipt-item-desc">实交租房保证金</div>
                     </div>
-                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700; color: var(--theme-primary);" id="overviewDepositVal">- ¥ 0.00</div>
+                    <div class="receipt-item-amount" style="color: var(--theme-primary);" id="overviewDepositVal">- ¥ 0.00</div>
                 </div>
 
-                <div class="cell-row" style="background: rgba(7, 193, 96, 0.04); margin: 4px -6px; padding: 8px 6px; border-radius: 8px;">
+                <div class="cell-row" style="background: rgba(7, 193, 96, 0.04); margin: 6px -8px; padding: 10px 8px; border-radius: 10px;">
                     <div>
-                        <div style="font-size: 13px; font-weight: 600; color: var(--theme-primary);">微信转账已付</div>
-                        <div style="font-size: 11px; color: #8e8e93;" id="overviewPaidCountDesc">已核对 0 笔流水</div>
+                        <div class="receipt-item-title" style="color: var(--theme-primary); font-weight: 500;">微信转账已付</div>
+                        <div class="receipt-item-desc" id="overviewPaidCountDesc">已核对 0 笔流水</div>
                     </div>
-                    <div style="font-family: var(--font-num); font-size: 14px; font-weight: 700; color: var(--theme-primary);" id="overviewPaidVal">- ¥ 0.00</div>
+                    <div class="receipt-item-amount" style="color: var(--theme-primary);" id="overviewPaidVal">- ¥ 0.00</div>
                 </div>
             </div>
 
             <!-- 租房核心信息卡片 -->
             <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px;">租房基本信息</div>
+                <div class="card-group-caption">租房基本信息</div>
                 <div class="cell-row">
                     <span class="cell-label">租住房源 (房号)</span>
-                    <input type="text" id="roomNo" class="cell-input" style="width: 140px;" placeholder="点击填写房号">
+                    <input type="text" id="roomNo" class="cell-input" style="width: 140px; font-family: var(--font-num); font-size: 16px; font-weight: 700;" placeholder="点击填写房号">
                 </div>
                 <div class="cell-row">
                     <span class="cell-label">房东 (出租方)</span>
@@ -1214,12 +1243,13 @@
                         <div class="wx-avatar-icon">¥</div>
                         <div class="wx-item-center" style="flex: 1; min-width: 0;">
                             <input type="text" class="wx-inline-input wx-item-title" value="${defaultNote}" 
-                                   style="font-size: 14px; font-weight: 600; color: #111827; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                   style="font-size: 14px; font-weight: 500; color: var(--color-heading); width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
                                    onchange="updateRow(${idx}, 'note', this.value)" placeholder="款项说明">
-                            <div class="wx-item-time-stamp">
-                                <input type="date" class="wx-inline-input" style="width: 82px;" value="${item.date || ''}" 
+                            <div class="wx-item-time-stamp" style="gap: 2px;">
+                                <input type="date" class="wx-inline-input" style="width: 98px; flex-shrink: 0;" value="${item.date || ''}" 
                                        onchange="updateRow(${idx}, 'date', this.value)">
-                                <input type="time" class="wx-inline-input" style="min-width: 58px; flex-shrink: 0;" value="${item.time || ''}" 
+                                <span style="color: #cbd5e1; font-size: 10px;">·</span>
+                                <input type="time" class="wx-inline-input" style="width: 54px; flex-shrink: 0;" value="${item.time || ''}" 
                                        onchange="updateRow(${idx}, 'time', this.value)">
                             </div>
                         </div>
