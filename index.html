@@ -695,42 +695,56 @@
              TAB 4: 凭据管理 (新独立TAB：彻底解决红框悬空痛点)
              ========================================== -->
         <section class="tab-page" id="tabManage">
-            <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">💾 凭据固化与快捷交涉</div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <button class="sheet-btn" style="background: var(--theme-success-bg); color: var(--theme-primary);" onclick="copySummaryText()">
-                        <span>📋</span> 一键复制微信对账文字摘要 (发房东/租客)
-                    </button>
-                    <button class="sheet-btn" onclick="exportSelfAsHtml()">
-                        <span>📄</span> 生成不可篡改只读电子确认单 (HTML)
-                    </button>
-                    <button class="sheet-btn" onclick="window.print()">
-                        <span>🖨️</span> 打印或导出为 PDF 文件
-                    </button>
+            <!-- 1. 导出与对账 -->
+            <div class="native-card" style="padding: 10px 14px;">
+                <div style="font-size: 11px; font-weight: 600; color: #94a3b8; margin: 4px 0 8px 4px; text-transform: uppercase;">导出与分享</div>
+                <div style="display: flex; flex-direction: column;">
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="copySummaryText()">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--theme-primary);">复制对账文字摘要</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">发微信对账 ›</span>
+                    </div>
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="exportSelfAsHtml()">
+                        <span style="font-size: 14px; font-weight: 600; color: #1e293b;">导出电子确认单</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">永久保存HTML ›</span>
+                    </div>
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="window.print()">
+                        <span style="font-size: 14px; font-weight: 600; color: #1e293b;">打印或存为 PDF</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">纸质归档 ›</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #111; margin-bottom: 12px;">📦 数据备份与恢复</div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <button class="sheet-btn" onclick="exportDataAsJson()">
-                        <span>📤</span> 备份账目数据到本地 (JSON)
-                    </button>
-                    <button class="sheet-btn" onclick="triggerJsonImport()">
-                        <span>📥</span> 从备份文件恢复数据 (JSON)
-                    </button>
+            <!-- 2. 数据备份 -->
+            <div class="native-card" style="padding: 10px 14px;">
+                <div style="font-size: 11px; font-weight: 600; color: #94a3b8; margin: 4px 0 8px 4px; text-transform: uppercase;">数据备份与恢复</div>
+                <div style="display: flex; flex-direction: column;">
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="exportDataAsJson()">
+                        <span style="font-size: 14px; font-weight: 600; color: #1e293b;">备份账目数据</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">导出 JSON ›</span>
+                    </div>
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="triggerJsonImport()">
+                        <span style="font-size: 14px; font-weight: 600; color: #1e293b;">恢复账目数据</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">导入 JSON ›</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="native-card">
-                <div style="font-size: 14px; font-weight: 700; color: #ef4444; margin-bottom: 12px;">⚠️ 危险操作</div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <button class="sheet-btn danger" onclick="clearAllPayments()">
-                        <span>🗑️</span> 清空当前全部付款流水记录
-                    </button>
-                    <button class="sheet-btn danger" onclick="resetToDefaults()">
-                        <span>🔄</span> 恢复初始演示账单
-                    </button>
+            <!-- 3. 重置与新建 -->
+            <div class="native-card" style="padding: 10px 14px;">
+                <div style="font-size: 11px; font-weight: 600; color: #94a3b8; margin: 4px 0 8px 4px; text-transform: uppercase;">账单新建与清空</div>
+                <div style="display: flex; flex-direction: column;">
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="createNewBlankBill()">
+                        <span style="font-size: 14px; font-weight: 600; color: #0284c7;">新建空白账单</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">完全清空新建 ›</span>
+                    </div>
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="clearAllPayments()">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--theme-danger);">清空付款记录</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">仅清空流水 ›</span>
+                    </div>
+                    <div class="cell-row" style="cursor: pointer; padding: 12px 4px;" onclick="resetToDefaults()">
+                        <span style="font-size: 14px; font-weight: 600; color: #64748b;">恢复演示模板</span>
+                        <span style="font-size: 12px; color: #8e8e93; display: flex; align-items: center; gap: 4px;">填入参考示例 ›</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1144,19 +1158,20 @@
             if (diff > 0.001) resultTxt = `租客应补交 ¥${fmt(diff)}`;
             else if (diff < -0.001) resultTxt = `房东应退还 ¥${fmt(Math.abs(diff))}`;
 
-            const summary = `【房屋租赁退租结算确认摘要】
-物业房号：${state.roomNo || '--'}
-承租方：${state.tenantName || '--'}
-出租方：${state.landlordName || '--'}
-租住周期：${state.startDate || '--'} 至 ${state.endDate || '--'}
+            const summary = `【退租结算确认单】
+房号：${state.roomNo || '--'}
+租客：${state.tenantName || '--'}
+房东：${state.landlordName || '--'}
+在租周期：${state.startDate || '--'} 至 ${state.endDate || '--'}
 -----------------------------
-1. 房租结算：在租${state.rentMonths || 0}个月 × ${state.rentPrice || 0}元/月 = ¥${fmt(rentSub)}
-2. 电费结算：用电${Number(elecUsed).toLocaleString()}度 (${state.elecStart}→${state.elecEnd}) = ¥${fmt(elecSub)}
-3. 水费结算：用水${Number(waterUsed).toLocaleString()}吨 = ¥${fmt(waterSub)}
-4. 微信累计已付流水：共${(state.payments || []).length}笔 = ¥${fmt(totalPaid)}
+• 房屋租金：住满 ${state.rentMonths || 0} 个月 × ${state.rentPrice || 0} 元/月 = ¥${fmt(rentSub)}
+• 电费结算：实测用电 ${Number(elecUsed).toLocaleString()} 度 = ¥${fmt(elecSub)}
+• 水费结算：实测用水 ${Number(waterUsed).toLocaleString()} 吨 = ¥${fmt(waterSub)}
+• 押金抵扣：实交押金抵扣 = - ¥${fmt(state.depositAmount || 0)}
+• 微信已转：核对 ${(state.payments || []).length} 笔转账记录 = - ¥${fmt(totalPaid)}
 -----------------------------
-★ 最终退租结算结果：${resultTxt}
-（双方已核对完毕，详细凭据确保证明已归档保存）`;
+★ 最终退租结果：${resultTxt}
+（以上账目双方均已核对确认无误）`;
 
             navigator.clipboard.writeText(summary).then(() => {
                 alert("🎉 对账文字摘要已复制到剪贴板！可以直接粘贴发送给房东或租客。");
@@ -1379,11 +1394,46 @@
         localStorage.setItem("rental_app_saved", JSON.stringify(state));
     }
 
+    // 新增：新建空白账单（彻底清空所有房源信息、水电底数、押金与流水，建立全新账套）
+    function createNewBlankBill() {
+        if (confirm("⚠️ 新建空白账单确认：\n\n此操作将清空房号、房东、租客、日期、水电底数以及全部付款记录。\n（如需保留当前账目，请先点击“备份账目数据”）\n\n确认新建吗？")) {
+            state = {
+                roomNo: "",
+                landlordName: "",
+                tenantName: "",
+                startDate: "",
+                endDate: getTodayStr(),
+                rentMonths: 0,
+                rentPrice: 0,
+                elecStart: 0,
+                elecEnd: 0,
+                elecRate: 1.5,
+                waterStart: 0,
+                waterEnd: 0,
+                waterRate: 5.0,
+                depositAmount: 0,
+                imgStartData: "",
+                imgEndData: "",
+                payments: []
+            };
+            monthCollapseState = {};
+            // 重置默认空图片展示
+            if (document.getElementById("imgStart")) document.getElementById("imgStart").src = "";
+            if (document.getElementById("imgEnd")) document.getElementById("imgEnd").src = "";
+            render();
+            saveToStorage();
+            switchTab('tabOverview');
+            alert("✨ 已为您创建空白账单，请从租房信息开始录入！");
+        }
+    }
+
     function resetToDefaults() {
-        if (confirm("确定恢复初始演示账单？当前所有数据将被覆盖。")) {
+        if (confirm("确定恢复参考演示模板吗？当前编辑的内容将被覆盖。")) {
             localStorage.removeItem("rental_app_saved");
             state = JSON.parse(JSON.stringify(INITIAL_DATA));
             render();
+            saveToStorage();
+            switchTab('tabOverview');
         }
     }
 
